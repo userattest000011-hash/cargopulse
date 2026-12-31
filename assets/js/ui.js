@@ -34,6 +34,10 @@ const UI = (() => {
       wrap.className = 'toast-wrap';
       document.body.appendChild(wrap);
     }
+    // Keep the stack small so toasts never cover the screen (mobile)
+    while (wrap.children.length >= 3) {
+      wrap.removeChild(wrap.firstElementChild);
+    }
     const el = document.createElement('div');
     el.className = `toast ${type}`;
     el.textContent = message;

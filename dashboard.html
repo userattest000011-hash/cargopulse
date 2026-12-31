@@ -107,6 +107,7 @@
         <button class="btn btn-ghost btn-sm btn-block" id="logoutBtn" style="margin-top:14px;">Log out</button>
       </div>
     </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
     <div class="main-wrap">
       <header class="main-header">
@@ -116,6 +117,9 @@
           <p class="page-sub" id="pageSub">Loading your dashboard...</p>
         </div>
         <div class="row">
+          <button class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="sidebarNav">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
           <span id="connStatus" class="small muted" aria-live="polite"></span>
           <button class="icon-btn" id="notifBellBtn" aria-label="Notifications" title="Notifications" style="position:relative;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -617,6 +621,22 @@
     UI.initTheme();
 
     const state = { user: null, view: 'overview' };
+
+    // ---------- Mobile sidebar drawer ----------
+    const sidebarEl = document.querySelector('.sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    function setDrawer(open) {
+      sidebarEl.classList.toggle('open', open);
+      sidebarBackdrop.classList.toggle('show', open);
+      sidebarToggle.setAttribute('aria-expanded', String(open));
+    }
+    sidebarToggle.addEventListener('click', () => setDrawer(!sidebarEl.classList.contains('open')));
+    sidebarBackdrop.addEventListener('click', () => setDrawer(false));
+    document.getElementById('sidebarNav').addEventListener('click', (e) => {
+      if (e.target.closest('.nav-link')) setDrawer(false);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
 
     function setView(view) {
       state.view = view;
@@ -1742,6 +1762,7 @@
 
     async function pollUpdates() {
       if (document.hidden) return; // pause when tab hidden
+      const isPrime = lastEventId === 0; // first poll only primes the cursor; never toast old history
       try {
         const data = await API.get(`api/updates.php?since=${encodeURIComponent(lastEventId)}`);
         pollFailures = 0;
@@ -1753,9 +1774,11 @@
           b.style.display = data.unread_notifications > 0 ? 'inline-block' : 'none';
           b.textContent = String(data.unread_notifications);
         }
-        const events = data.events || [];
-        for (const ev of events) {
-          handleRealtimeEvent(ev);
+        if (!isPrime) {
+          const events = data.events || [];
+          for (const ev of events) {
+            handleRealtimeEvent(ev);
+          }
         }
       } catch (e) {
         pollFailures++;

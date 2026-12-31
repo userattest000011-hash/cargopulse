@@ -88,7 +88,9 @@ App: `http://localhost:8080` (MySQL auto-initialized from `sql/schema.sql` + `sq
 - Use an external MySQL (Railway MySQL/PlanetScale-compatible MySQL) and set the same `DB_*` env vars.
 - Set `APP_SECURE_COOKIES=true`.
 
-## Demo logins (seeded)
+## Development demo logins (local seed only)
+Use these only with `sql/seed.sql` (local/dev). Do **not** use in production.
+
 | Role | Email | Password |
 |---|---|---|
 | Admin | `admin@cargopulse.local` | `Admin@123` |
@@ -96,7 +98,14 @@ App: `http://localhost:8080` (MySQL auto-initialized from `sql/schema.sql` + `sq
 | Transporter (approved) | `transporter@cargopulse.local` | `Transporter@123` |
 | Driver | `driver@cargopulse.local` | `Driver@123` |
 
-Additional seeded transporter (pending approval): `transporter2@cargopulse.local` / `Transporter@123`.
+## Production setup
+1. Import `sql/schema.sql` then `sql/seed.prod.sql` (no demo users).
+2. Set env vars:
+   - `APP_ENV=production`
+   - `APP_SECURE_COOKIES=true`
+   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`
+   - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` (first admin auto-created if no admin exists)
+3. Do not use default passwords. Set strong admin password.
 
 ## Phase 1 checks (run)
 - Each role logs in and lands on the role dashboard (manual via browser, verified by API tests below).

@@ -56,7 +56,7 @@
           <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Log in</button>
         </form>
 
-        <div class="notice info" style="margin-top:20px;">
+        <div class="notice info" id="demoBox" style="margin-top:20px; display:none;">
           <div style="font-weight:600; margin-bottom:6px; color:var(--text);">Demo accounts</div>
           <div class="small" style="line-height:1.8;">
             Admin: <span class="mono">admin@cargopulse.local</span> / <span class="mono">Admin@123</span><br>
@@ -79,6 +79,9 @@
     async function bootstrap() {
       try {
         const me = await API.get('api/auth/me.php');
+        if (me.demo_mode) {
+          document.getElementById('demoBox').style.display = 'block';
+        }
         if (me.authenticated) {
           window.location.href = 'dashboard.html';
         }

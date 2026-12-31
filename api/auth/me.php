@@ -11,6 +11,7 @@ $payload = [
     'ok' => true,
     'authenticated' => false,
     'csrf_token' => csrf_token(),
+    'demo_mode' => (bool)(app_config()['app']['demo_mode'] ?? false),
     'user' => null,
 ];
 

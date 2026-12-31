@@ -10,9 +10,33 @@ function app_config(): array
 {
     static $config = null;
     if ($config === null) {
-        $config = require __DIR__ . '/config.php';
+        // config.php is gitignored (local overrides). When missing (Docker/Railway/CI),
+        // fall back to the env-driven sample config.
+        $file = is_file(__DIR__ . '/config.php') ? __DIR__ . '/config.php' : __DIR__ . '/config.sample.php';
+        $config = require $file;
     }
     return $config;
+}
+
+function ensure_bootstrap_admin(): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    $config = app_config();
+    $email = strtolower(trim((string)($config['app']['admin_email'] ?? '')));
+    $password = (string)($config['app']['admin_password'] ?? '');
+    $name = trim((string)($config['app']['admin_name'] ?? 'System Admin')) ?: 'System Admin';
+    if ($email === '' || $password === '') return;
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) return;
+
+    $pdo = db();
+    $stmt = $pdo->prepare("SELECT id FROM users WHERE role='admin' LIMIT 1");
+    $stmt->execute();
+    if ($stmt->fetch()) return;
+
+    $ins = $pdo->prepare("INSERT INTO users (role, name, email, password_hash, status) VALUES ('admin', ?, ?, ?, 'active')");
+    $ins->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
 }
 
 function start_app_session(): void
@@ -32,6 +56,7 @@ function start_app_session(): void
         'samesite' => 'Lax',
     ]);
     session_start();
+    try { ensure_bootstrap_admin(); } catch (Throwable $e) { /* do not break app if bootstrap fails */ }
 }
 
 function json_response(mixed $data, int $status = 200): never
