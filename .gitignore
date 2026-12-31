@@ -1,0 +1,12 @@
+api/config.php
+api/cache/*
+!api/cache/.gitkeep
+uploads/*
+!uploads/.gitkeep
+!uploads/proofs/
+uploads/proofs/*
+!uploads/proofs/.gitkeep
+.vscode/
+.DS_Store
+Thumbs.db
+_tmp_*.php

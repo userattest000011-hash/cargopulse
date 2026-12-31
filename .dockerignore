@@ -1,0 +1,13 @@
+.git
+.gitignore
+.vscode
+*.zip
+_tmp_*.php
+Dockerfile
+docker-compose.yml
+README.md
+uploads/*
+!uploads/.gitkeep
+!uploads/proofs/.gitkeep
+api/cache/*
+!api/cache/.gitkeep

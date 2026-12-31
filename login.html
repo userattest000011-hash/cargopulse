@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in | CargoPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="auth-shell">
+    <aside class="auth-side">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>
+        </span>
+        <span>CargoPulse</span>
+      </a>
+      <div class="auth-side-content">
+        <p class="eyebrow" style="margin-bottom:8px;"><span class="status-dot" style="color:var(--primary)"></span>Secure access</p>
+        <h2>Welcome back to the control tower.</h2>
+        <p>Manage quotes, bookings, tracking, and deliveries from one place.</p>
+        <ul class="auth-feature-list">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg><span>Role-based dashboards for customers, transporters, drivers, and admins.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg><span>Server-side pricing and OTP-verified delivery.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg><span>Live shipment visibility across Karnataka routes.</span></li>
+        </ul>
+      </div>
+      <div class="small muted">© CargoPulse / Team The Impact</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card card card-pad">
+        <div class="row-between" style="margin-bottom:8px;">
+          <a class="brand" href="index.html" style="font-size:1rem;">
+            <span class="brand-mark" aria-hidden="true" style="width:32px;height:32px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg></span>
+            <span>CargoPulse</span>
+          </a>
+          <button class="icon-btn" data-theme-toggle aria-label="Switch theme"></button>
+        </div>
+        <h1>Log in</h1>
+        <p class="sub">Use your CargoPulse account to continue.</p>
+
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+          </div>
+          <p class="form-error" id="loginError" aria-live="polite"></p>
+          <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Log in</button>
+        </form>
+
+        <div class="notice info" style="margin-top:20px;">
+          <div style="font-weight:600; margin-bottom:6px; color:var(--text);">Demo accounts</div>
+          <div class="small" style="line-height:1.8;">
+            Admin: <span class="mono">admin@cargopulse.local</span> / <span class="mono">Admin@123</span><br>
+            Customer: <span class="mono">customer@cargopulse.local</span> / <span class="mono">Customer@123</span><br>
+            Transporter: <span class="mono">transporter@cargopulse.local</span> / <span class="mono">Transporter@123</span><br>
+            Driver: <span class="mono">driver@cargopulse.local</span> / <span class="mono">Driver@123</span>
+          </div>
+        </div>
+
+        <p class="auth-footer">New here? <a href="register.html">Create an account</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    UI.initTheme();
+
+    async function bootstrap() {
+      try {
+        const me = await API.get('api/auth/me.php');
+        if (me.authenticated) {
+          window.location.href = 'dashboard.html';
+        }
+      } catch (e) {
+        // ignore; user can still try login
+      }
+    }
+    bootstrap();
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      err.textContent = '';
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) {
+        err.textContent = 'Email and password are required.';
+        return;
+      }
+      UI.setLoading(btn, true);
+      try {
+        await API.post('api/auth/login.php', { email, password });
+        window.location.href = 'dashboard.html';
+      } catch (error) {
+        err.textContent = error.message || 'Login failed.';
+      } finally {
+        UI.setLoading(btn, false);
+      }
+    });
+  </script>
+</body>
+</html>

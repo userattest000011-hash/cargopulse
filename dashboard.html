@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | CargoPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    .map-picker { height: 280px; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; background: #0a101a; }
+    .map-picker-sm { height: 220px; }
+    .offer-card { padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: rgba(255,255,255,0.02); }
+    .offer-card.selected { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+    .offer-top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:12px; }
+    .offer-price { font-size: 1.5rem; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .tag { display:inline-flex; align-items:center; padding:4px 8px; border-radius:999px; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; border:1px solid transparent; }
+    .tag-cheapest { background: rgba(52,211,153,0.12); color: var(--success); border-color: rgba(52,211,153,0.25); }
+    .tag-fastest { background: rgba(34,211,238,0.12); color: var(--primary); border-color: rgba(34,211,238,0.25); }
+    .tag-rated { background: rgba(245,158,11,0.12); color: var(--amber); border-color: rgba(245,158,11,0.25); }
+    .breakdown-grid { display:grid; grid-template-columns: 1fr auto; gap:8px 16px; font-size:0.9rem; }
+    .breakdown-grid .k { color: var(--text-muted); }
+    .breakdown-grid .v { text-align:right; font-variant-numeric: tabular-nums; }
+    .breakdown-total { border-top:1px solid var(--border); margin-top:10px; padding-top:10px; font-weight:700; }
+    .muted-note { font-size:0.8rem; color: var(--text-soft); margin-top:10px; }
+    .pill { padding:4px 10px; border-radius:999px; background: rgba(148,163,184,0.1); color: var(--text-muted); font-size:0.75rem; }
+    .form-actions { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+    @media (max-width: 768px) { .map-picker { height: 220px; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>
+          </span>
+          <span>CargoPulse</span>
+        </a>
+      </div>
+      <nav class="sidebar-nav" aria-label="Dashboard" id="sidebarNav">
+        <div class="nav-section-label">Workspace</div>
+        <a class="nav-link active" href="#overview" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
+          <span>Overview</span>
+        </a>
+        <a class="nav-link" href="#new-booking" data-view="new-booking" id="navNewBooking" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>New booking</span>
+        </a>
+        <a class="nav-link" href="#shipments" data-view="shipments" id="navShipments" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>
+          <span>My shipments</span>
+        </a>
+        <a class="nav-link" href="#vehicles" data-view="vehicles" id="navVehicles" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 16H9m10 0h3l-3.5-7H14V5H4v11h2"/><circle cx="7.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>
+          <span>Vehicles</span>
+        </a>
+        <a class="nav-link" href="#rates" data-view="rates" id="navRates" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Rates</span>
+        </a>
+        <a class="nav-link" href="#t-shipments" data-view="t-shipments" id="navTShipments" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>
+          <span>Bookings</span>
+        </a>
+        <a class="nav-link" href="#drivers" data-view="drivers" id="navDrivers" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          <span>Drivers</span>
+        </a>
+        <a class="nav-link" href="#my-trips" data-view="my-trips" id="navMyTrips" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>
+          <span>My trips</span>
+        </a>
+        <a class="nav-link" href="#live-track" data-view="live-track" id="navLiveTrack" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>Live track</span>
+        </a>
+        <a class="nav-link" href="#notifications" data-view="notifications" id="navNotifications" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Notifications</span>
+        </a>
+        <a class="nav-link" href="#history" data-view="history" id="navHistory" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg>
+          <span>History</span>
+        </a>
+        <a class="nav-link" href="#analytics" data-view="analytics" id="navAnalytics" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Analytics</span>
+        </a>
+        <a class="nav-link" href="#transporters" data-view="transporters" id="navTransporters" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Transporters</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-block">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <div style="min-width:0;">
+            <div class="name" id="userName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Loading...</div>
+            <div class="role" id="userRole">—</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block" id="logoutBtn" style="margin-top:14px;">Log out</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="main-header">
+        <div>
+          <p class="small muted" style="margin:0 0 4px;" id="workspaceLabel">Workspace</p>
+          <h1 class="page-title" id="pageTitle">Overview</h1>
+          <p class="page-sub" id="pageSub">Loading your dashboard...</p>
+        </div>
+        <div class="row">
+          <span id="connStatus" class="small muted" aria-live="polite"></span>
+          <button class="icon-btn" id="notifBellBtn" aria-label="Notifications" title="Notifications" style="position:relative;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="notifBadge" style="display:none;position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--amber);color:#111;font-size:10px;font-weight:700;line-height:18px;text-align:center;">0</span>
+          </button>
+          <span class="badge badge-gray" id="roleBadge">—</span>
+          <button class="icon-btn" data-theme-toggle aria-label="Switch theme"></button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <div id="alertArea"></div>
+
+        <section id="view-overview">
+          <div class="grid-4" id="statsGrid" style="margin-bottom:24px;">
+            <div class="card stat-card"><div class="skeleton" style="height:18px;width:60%;margin-bottom:12px;"></div><div class="skeleton" style="height:38px;width:40%;"></div></div>
+            <div class="card stat-card"><div class="skeleton" style="height:18px;width:60%;margin-bottom:12px;"></div><div class="skeleton" style="height:38px;width:40%;"></div></div>
+            <div class="card stat-card"><div class="skeleton" style="height:18px;width:60%;margin-bottom:12px;"></div><div class="skeleton" style="height:38px;width:40%;"></div></div>
+            <div class="card stat-card"><div class="skeleton" style="height:18px;width:60%;margin-bottom:12px;"></div><div class="skeleton" style="height:38px;width:40%;"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="tableTitle">Recent shipments</h2>
+                <p class="card-sub" id="tableSub">Latest activity from the database.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead id="tableHead">
+                  <tr>
+                    <th>Tracking ID</th>
+                    <th>Route</th>
+                    <th>Status</th>
+                    <th>Amount</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="tableBody">
+                  <tr><td colspan="5" class="muted" style="padding:28px; text-align:center;">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-transporters" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Transporter approvals</h2>
+                <p class="card-sub">Approve or reject transporter registrations. Actions are logged.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="refreshTransportersBtn">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Contact</th>
+                    <th>City</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="transportersBody">
+                  <tr><td colspan="5" class="muted" style="padding:28px; text-align:center;">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-new-booking" style="display:none;">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card card-pad">
+              <div class="section-header" style="margin-bottom:18px;">
+                <h2 style="font-size:1.25rem; margin:0 0 6px;">Get quotes & book</h2>
+                <p class="muted small" style="margin:0;">Pick pickup/drop on the map, enter shipment details, then compare real transporter offers.</p>
+              </div>
+              <form id="bookingQuoteForm">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="bPickupAddress">Pickup address</label>
+                    <input id="bPickupAddress" placeholder="e.g. Udyambag, Belagavi" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="bDropAddress">Drop address</label>
+                    <input id="bDropAddress" placeholder="e.g. Peenya, Bengaluru" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="bPickupCity">Pickup city</label>
+                    <input id="bPickupCity" placeholder="Belagavi">
+                  </div>
+                  <div class="form-group">
+                    <label for="bDropCity">Drop city</label>
+                    <input id="bDropCity" placeholder="Bengaluru">
+                  </div>
+                  <div class="form-group">
+                    <label for="bWeight">Actual weight (kg)</label>
+                    <input id="bWeight" type="number" min="1" step="0.01" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="bPackages">Packages</label>
+                    <input id="bPackages" type="number" min="1" step="1" value="1" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="bLength">Length (cm)</label>
+                    <input id="bLength" type="number" min="0" step="0.1" value="0">
+                  </div>
+                  <div class="form-group">
+                    <label for="bWidth">Width (cm)</label>
+                    <input id="bWidth" type="number" min="0" step="0.1" value="0">
+                  </div>
+                  <div class="form-group">
+                    <label for="bHeight">Height (cm)</label>
+                    <input id="bHeight" type="number" min="0" step="0.1" value="0">
+                  </div>
+                  <div class="form-group">
+                    <label for="bMaterial">Material</label>
+                    <select id="bMaterial"><option value="">General Goods</option></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="bExpress">Service</label>
+                    <select id="bExpress">
+                      <option value="0">Standard</option>
+                      <option value="1">Express</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="bNotes">Notes (optional)</label>
+                    <input id="bNotes" placeholder="Handling instructions">
+                  </div>
+                </div>
+                <p class="form-hint">Tip: click on each map to set pickup (cyan) and drop (amber) points.</p>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit" id="getQuotesBtn">Get quotes</button>
+                  <span class="small muted" id="quoteMeta"></span>
+                </div>
+                <p class="form-error" id="quoteError" aria-live="polite"></p>
+              </form>
+            </div>
+            <div class="stack">
+              <div class="card card-pad">
+                <div class="row-between" style="margin-bottom:10px;">
+                  <div>
+                    <div style="font-weight:600;">Pickup location</div>
+                    <div class="small muted">Click map to set pickup</div>
+                  </div>
+                  <span class="pill" id="pickupCoordsPill">Not set</span>
+                </div>
+                <div id="pickupMap" class="map-picker"></div>
+              </div>
+              <div class="card card-pad">
+                <div class="row-between" style="margin-bottom:10px;">
+                  <div>
+                    <div style="font-weight:600;">Drop location</div>
+                    <div class="small muted">Click map to set drop</div>
+                  </div>
+                  <span class="pill" id="dropCoordsPill">Not set</span>
+                </div>
+                <div id="dropMap" class="map-picker"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:24px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Available transporter offers</h2>
+                <p class="card-sub" id="offersSub">Get quotes to compare price, ETA, and rating. Only vehicles with enough capacity are shown.</p>
+              </div>
+            </div>
+            <div style="padding:20px;" id="offersList">
+              <div class="empty-state" style="padding:20px;">
+                <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M7 12h10M7 8h10M7 16h6"/></svg>
+                <h3>No quotes yet</h3>
+                <p>Fill shipment details and click “Get quotes”.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-shipments" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">My shipments</h2>
+                <p class="card-sub">All your bookings from the database.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="refreshShipmentsBtn">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tracking ID</th>
+                    <th>Route</th>
+                    <th>Transporter</th>
+                    <th>Status</th>
+                    <th>Amount</th>
+                    <th>Delivery OTP</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="shipmentsBody">
+                  <tr><td colspan="6" class="muted" style="padding:28px; text-align:center;">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-vehicles" style="display:none;">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card card-pad">
+              <div class="section-header" style="margin-bottom:18px;">
+                <h2 style="font-size:1.25rem; margin:0 0 6px;" id="vehicleFormTitle">Add vehicle</h2>
+                <p class="muted small" style="margin:0;">Manage your fleet. Only active vehicles with enough capacity are offered to customers.</p>
+              </div>
+              <form id="vehicleForm">
+                <input type="hidden" id="vehicleId">
+                <div class="form-grid">
+                  <div class="form-group"><label for="vName">Vehicle name</label><input id="vName" required placeholder="e.g. Tata Ace"></div>
+                  <div class="form-group"><label for="vType">Vehicle type</label><input id="vType" required placeholder="Mini Truck"></div>
+                  <div class="form-group"><label for="vReg">Registration number</label><input id="vReg" required placeholder="KA-22-XX-0000"></div>
+                  <div class="form-group"><label for="vCapacity">Capacity (kg)</label><input id="vCapacity" type="number" min="1" step="0.01" required></div>
+                  <div class="form-group"><label for="vRate">Rate per tonne-km (₹)</label><input id="vRate" type="number" min="0" step="0.01" required></div>
+                  <div class="form-group"><label for="vBase">Base fee (₹)</label><input id="vBase" type="number" min="0" step="0.01" required></div>
+                  <div class="form-group"><label for="vMin">Min charge (₹)</label><input id="vMin" type="number" min="0" step="0.01" required></div>
+                  <div class="form-group"><label for="vSpeed">Avg speed (km/h)</label><input id="vSpeed" type="number" min="1" max="120" step="0.1" value="40" required></div>
+                  <div class="form-group"><label for="vStatus">Status</label>
+                    <select id="vStatus"><option value="active">Active</option><option value="inactive">Inactive</option><option value="maintenance">Maintenance</option></select>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit" id="saveVehicleBtn">Save vehicle</button>
+                  <button class="btn btn-ghost" type="button" id="resetVehicleBtn">Clear</button>
+                </div>
+                <p class="form-error" id="vehicleError" aria-live="polite"></p>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div><h2 class="card-title">Your vehicles</h2><p class="card-sub">Fleet list (from database).</p></div>
+                <button class="btn btn-ghost btn-sm" id="refreshVehiclesBtn">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Vehicle</th><th>Capacity</th><th>Rates</th><th>Status</th><th></th></tr></thead>
+                  <tbody id="vehiclesBody"><tr><td colspan="5" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-rates" style="display:none;">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card card-pad">
+              <div class="section-header" style="margin-bottom:18px;">
+                <h2 style="font-size:1.25rem; margin:0 0 6px;" id="rateFormTitle">Add rate rule</h2>
+                <p class="muted small" style="margin:0;">Optional rate rules override vehicle defaults for specific material/vehicle combinations.</p>
+              </div>
+              <form id="rateForm">
+                <input type="hidden" id="rateId">
+                <div class="form-grid">
+                  <div class="form-group"><label for="rVehicle">Vehicle (optional)</label><select id="rVehicle"><option value="">Any vehicle</option></select></div>
+                  <div class="form-group"><label for="rMaterial">Material (optional)</label><select id="rMaterial"><option value="">Any material</option></select></div>
+                  <div class="form-group"><label for="rRate">Rate per tonne-km (₹)</label><input id="rRate" type="number" min="0" step="0.01" required></div>
+                  <div class="form-group"><label for="rBase">Base fee (₹)</label><input id="rBase" type="number" min="0" step="0.01" value="0"></div>
+                  <div class="form-group"><label for="rMin">Min charge (₹)</label><input id="rMin" type="number" min="0" step="0.01" value="0"></div>
+                  <div class="form-group"><label for="rExpress">Express surcharge (%)</label><input id="rExpress" type="number" min="0" step="0.01" value="15"></div>
+                  <div class="form-group"><label for="rActive">Active</label><select id="rActive"><option value="1">Yes</option><option value="0">No</option></select></div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit" id="saveRateBtn">Save rate</button>
+                  <button class="btn btn-ghost" type="button" id="resetRateBtn">Clear</button>
+                </div>
+                <p class="form-error" id="rateError" aria-live="polite"></p>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div><h2 class="card-title">Your rate rules</h2><p class="card-sub">Saved in database.</p></div>
+                <button class="btn btn-ghost btn-sm" id="refreshRatesBtn">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Applies to</th><th>Rate/tonne-km</th><th>Base / Min</th><th>Express</th><th>Status</th><th></th></tr></thead>
+                  <tbody id="ratesBody"><tr><td colspan="6" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-t-shipments" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Booking requests & shipments</h2>
+                <p class="card-sub">Accept/reject requests and assign drivers. Actions are server-validated.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="refreshTShipmentsBtn">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tracking</th><th>Route</th><th>Customer</th><th>Vehicle</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="tShipmentsBody"><tr><td colspan="6" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-drivers" style="display:none;">
+          <div class="grid-2" style="align-items:start;">
+            <div class="card card-pad">
+              <div class="section-header" style="margin-bottom:18px;">
+                <h2 style="font-size:1.25rem;margin:0 0 6px;">Add driver</h2>
+                <p class="muted small" style="margin:0;">Create a driver account under your transporter company.</p>
+              </div>
+              <form id="driverForm">
+                <div class="form-grid">
+                  <div class="form-group"><label for="dName">Full name</label><input id="dName" required></div>
+                  <div class="form-group"><label for="dEmail">Email</label><input id="dEmail" type="email" required></div>
+                  <div class="form-group"><label for="dPhone">Phone</label><input id="dPhone"></div>
+                  <div class="form-group"><label for="dLicense">License number</label><input id="dLicense"></div>
+                  <div class="form-group"><label for="dPassword">Password</label><input id="dPassword" type="password" required placeholder="Min 8 characters"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit" id="saveDriverBtn">Create driver</button>
+                </div>
+                <p class="form-error" id="driverError" aria-live="polite"></p>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div><h2 class="card-title">Your drivers</h2><p class="card-sub">Drivers you can assign to shipments.</p></div>
+                <button class="btn btn-ghost btn-sm" id="refreshDriversBtn">Refresh</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Name</th><th>Contact</th><th>License</th><th>Status</th></tr></thead>
+                  <tbody id="driversBody"><tr><td colspan="4" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-my-trips" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">My assigned trips</h2>
+                <p class="card-sub">Update status as you progress. Delivery requires the customer's OTP.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="refreshTripsBtn">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tracking</th><th>Route</th><th>Customer</th><th>Status</th><th>Update</th></tr></thead>
+                <tbody id="tripsBody"><tr><td colspan="5" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-live-track" style="display:none;">
+          <div class="card card-pad" style="margin-bottom:20px;">
+            <div class="row-between" style="gap:12px;">
+              <div>
+                <h2 class="card-title" style="margin-bottom:4px;">Live tracking</h2>
+                <p class="card-sub">Select a shipment to see map, timeline, and chat. Updates arrive via polling.</p>
+              </div>
+              <div class="row" style="gap:8px;">
+                <select id="trackShipmentSelect" style="min-width:260px;"></select>
+                <button class="btn btn-ghost btn-sm" id="refreshTrackBtn">Refresh</button>
+              </div>
+            </div>
+            <div id="delayAlert" class="notice warn" style="display:none;margin-top:14px;"></div>
+            <div id="demoBadge" style="display:none;margin-top:14px;"><span class="badge badge-amber">SIMULATED DEMO MODE</span> <span class="small muted">Location updates are simulated for demo.</span></div>
+          </div>
+          <div class="grid-2" style="align-items:start;">
+            <div class="stack">
+              <div class="card card-pad">
+                <div class="row-between" style="margin-bottom:10px;">
+                  <div><div style="font-weight:600;">Live map</div><div class="small muted" id="mapMeta">No shipment selected.</div></div>
+                  <span class="pill" id="liveStatusPill">—</span>
+                </div>
+                <div id="liveMap" class="map-picker" style="height:360px;"></div>
+                <div class="small muted" style="margin-top:10px;" id="locationMeta">Location: —</div>
+                <div id="driverShareControls" style="display:none;margin-top:12px;" class="row">
+                  <button class="btn btn-primary btn-sm" id="startShareBtn">Start sharing location</button>
+                  <button class="btn btn-ghost btn-sm" id="stopShareBtn" style="display:none;">Stop sharing</button>
+                  <span class="small muted" id="shareStatus">Location sharing is off.</span>
+                </div>
+                <div id="adminDemoControls" style="display:none;margin-top:12px;" class="row">
+                  <button class="btn btn-amber btn-sm" id="demoStepBtn">Advance simulated truck</button>
+                  <button class="btn btn-ghost btn-sm" id="demoAutoBtn">Auto simulate</button>
+                  <span class="small muted" id="demoStatus">Admin demo mode.</span>
+                </div>
+              </div>
+              <div class="card card-pad">
+                <h3 style="margin:0 0 12px;font-size:1rem;">Status timeline</h3>
+                <div id="liveTimeline" class="track-timeline"><div class="muted small">Select a shipment.</div></div>
+              </div>
+            </div>
+            <div class="card card-pad">
+              <div class="row-between" style="margin-bottom:10px;">
+                <div><h3 style="margin:0;font-size:1rem;">Shipment chat</h3><div class="small muted">Customer, transporter, and driver.</div></div>
+                <span class="pill" id="chatShipmentPill">—</span>
+              </div>
+              <div id="chatMessages" style="height:360px;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:12px;background:rgba(0,0,0,0.12);margin-bottom:12px;">
+                <div class="muted small">Select a shipment to view chat.</div>
+              </div>
+              <form id="chatForm" class="row" style="gap:8px;align-items:stretch;">
+                <input id="chatInput" placeholder="Type a message..." maxlength="1000" style="flex:1;">
+                <button class="btn btn-primary" type="submit">Send</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-notifications" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <div><h2 class="card-title">Notifications</h2><p class="card-sub">Real updates from the events system.</p></div>
+              <div class="row" style="gap:8px;">
+                <button class="btn btn-ghost btn-sm" id="markAllReadBtn">Mark all read</button>
+                <button class="btn btn-ghost btn-sm" id="refreshNotifBtn">Refresh</button>
+              </div>
+            </div>
+            <div style="padding:12px;" id="notificationsList"><div class="muted small" style="padding:16px;">Loading...</div></div>
+          </div>
+        </section>
+
+        <section id="view-history" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <div><h2 class="card-title">Shipment history</h2><p class="card-sub">Search, filter, and export your shipments.</p></div>
+              <div class="row" style="gap:8px;">
+                <button class="btn btn-ghost btn-sm" id="exportCsvBtn">Export CSV</button>
+                <button class="btn btn-ghost btn-sm" id="refreshHistoryBtn">Refresh</button>
+              </div>
+            </div>
+            <div style="padding:16px; border-bottom:1px solid var(--border);">
+              <div class="row" style="gap:10px; flex-wrap:wrap;">
+                <input id="hQuery" placeholder="Search tracking/city/transporter" style="max-width:260px;">
+                <select id="hStatus" style="max-width:180px;"><option value="">All statuses</option><option>REQUESTED</option><option>ACCEPTED</option><option>ASSIGNED</option><option>PICKED_UP</option><option>IN_TRANSIT</option><option>OUT_FOR_DELIVERY</option><option>DELIVERED</option><option>REJECTED</option><option>CANCELLED</option></select>
+                <input id="hFrom" type="date" style="max-width:160px;">
+                <input id="hTo" type="date" style="max-width:160px;">
+                <button class="btn btn-primary btn-sm" id="applyHistoryBtn">Apply</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Tracking</th><th>Route</th><th>Status</th><th>Amount</th><th>Created</th><th>Actions</th></tr></thead>
+                <tbody id="historyBody"><tr><td colspan="6" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-analytics" style="display:none;">
+          <div class="grid-4" id="analyticsStats" style="margin-bottom:24px;"></div>
+          <div class="grid-2">
+            <div class="card card-pad">
+              <h3 style="margin:0 0 12px;font-size:1rem;">Shipments by status</h3>
+              <canvas id="statusChart" height="220"></canvas>
+            </div>
+            <div class="card card-pad">
+              <h3 style="margin:0 0 12px;font-size:1rem;">Monthly trend</h3>
+              <canvas id="monthlyChart" height="220"></canvas>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <div class="bottom-nav-inner" id="bottomNavInner">
+      <a href="#overview" data-view="overview" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
+        <span>Overview</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    UI.initTheme();
+
+    const state = { user: null, view: 'overview' };
+
+    function setView(view) {
+      state.view = view;
+      document.querySelectorAll('[data-view]').forEach(el => {
+        const active = el.dataset.view === view;
+        el.classList.toggle('active', active);
+      });
+      ['overview','transporters','new-booking','shipments','vehicles','rates','t-shipments','drivers','my-trips','live-track','notifications','history','analytics'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.style.display = v === view ? 'block' : 'none';
+      });
+      const titles = {
+        overview: ['Overview', 'Your CargoPulse workspace at a glance.'],
+        transporters: ['Transporters', 'Review and approve transporter accounts.'],
+        'new-booking': ['New booking', 'Get server-calculated quotes, compare transporters, and book.'],
+        shipments: ['My shipments', 'Your bookings and their latest status.'],
+        vehicles: ['Vehicles', 'Manage your fleet and pricing defaults.'],
+        rates: ['Rates', 'Manage transporter rate rules.'],
+        't-shipments': ['Bookings', 'Accept requests, assign drivers, and track progress.'],
+        drivers: ['Drivers', 'Manage drivers for assignments.'],
+        'my-trips': ['My trips', 'Update delivery status and confirm OTP handoff.'],
+        'live-track': ['Live track', 'Map, timeline, chat, and live location updates.'],
+        'notifications': ['Notifications', 'Alerts and updates from your shipments.'],
+        history: ['History', 'Search, filter, and export shipment records.'],
+        analytics: ['Analytics', 'Charts and performance metrics from real data.'],
+      };
+      const t = titles[view] || titles.overview;
+      document.getElementById('pageTitle').textContent = t[0];
+      document.getElementById('pageSub').textContent = t[1];
+      if (view === 'transporters') loadTransporters();
+      if (view === 'shipments') loadMyShipments();
+      if (view === 'vehicles') loadVehicles();
+      if (view === 'rates') { loadMaterialsAndVehiclesForRates(); loadRates(); }
+      if (view === 'new-booking') { initBookingMaps(); loadMaterialsForBooking(); setTimeout(ensureMapsSized, 150); }
+      if (view === 't-shipments') { loadTShipments(); loadDriversForAssign(); }
+      if (view === 'drivers') loadDrivers();
+      if (view === 'my-trips') loadMyTrips();
+      if (view === 'live-track') { loadTrackShipments(); setTimeout(() => { ensureLiveMap(); if (liveMap) liveMap.invalidateSize(); }, 150); }
+      if (view === 'notifications') loadNotifications();
+      if (view === 'history') loadHistory();
+      if (view === 'analytics') loadAnalytics();
+    }
+
+    function showAlert(message, type = 'warn') {
+      const area = document.getElementById('alertArea');
+      if (!message) { area.innerHTML = ''; return; }
+      area.innerHTML = `<div class="notice ${type}" style="margin-bottom:18px;">${UI.escapeHtml(message)}</div>`;
+    }
+
+    function statCard(label, value, meta) {
+      return `
+        <div class="card stat-card">
+          <div class="stat-label">${UI.escapeHtml(label)}</div>
+          <div class="stat-value">${UI.escapeHtml(String(value))}</div>
+          <div class="stat-meta">${UI.escapeHtml(meta || '')}</div>
+        </div>`;
+    }
+
+    function emptyRow(colspan, title, msg) {
+      return `<tr><td colspan="${colspan}">
+        <div class="empty-state">
+          <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+          <h3>${UI.escapeHtml(title)}</h3>
+          <p>${UI.escapeHtml(msg)}</p>
+        </div>
+      </td></tr>`;
+    }
+
+    async function loadOverview() {
+      const grid = document.getElementById('statsGrid');
+      const body = document.getElementById('tableBody');
+      const head = document.getElementById('tableHead');
+      const role = state.user.role;
+      try {
+        let data;
+        if (role === 'admin') {
+          data = await API.get('api/admin/overview.php');
+          renderAdminOverview(data);
+          return;
+        } else if (role === 'customer') {
+          data = await API.get('api/customer/overview.php');
+          renderCustomerOverview(data);
+          return;
+        } else if (role === 'transporter') {
+          data = await API.get('api/transporter/overview.php');
+          renderTransporterOverview(data);
+          return;
+        } else if (role === 'driver') {
+          data = await API.get('api/driver/overview.php');
+          renderDriverOverview(data);
+          return;
+        } else {
+          grid.innerHTML = statCard('Account', state.user.name, 'No dashboard available for this role.');
+          body.innerHTML = emptyRow(5, 'No data', 'This role does not have an overview yet.');
+        }
+      } catch (err) {
+        grid.innerHTML = statCard('Error', '—', 'Could not load overview.');
+        body.innerHTML = emptyRow(5, 'Could not load data', err.message || 'Please try again.');
+      }
+    }
+
+    function renderAdminOverview(data) {
+      const c = data.counts || {};
+      document.getElementById('workspaceLabel').textContent = 'Admin control tower';
+      document.getElementById('statsGrid').innerHTML = [
+        statCard('Total users', c.users ?? 0, `${c.customers ?? 0} customers, ${c.transporters ?? 0} transporters`),
+        statCard('Pending approvals', c.pending_transporters ?? 0, 'Transporters awaiting review'),
+        statCard('Active shipments', c.active_shipments ?? 0, `${c.shipments ?? 0} total shipments`),
+        statCard('Delivered', c.delivered ?? 0, 'Completed deliveries'),
+      ].join('');
+
+      document.getElementById('tableTitle').textContent = 'Recent shipments';
+      document.getElementById('tableSub').textContent = 'Latest shipments across the platform.';
+      document.getElementById('tableHead').innerHTML = `
+        <tr><th>Tracking ID</th><th>Route</th><th>Customer</th><th>Transporter</th><th>Status</th><th>Amount</th></tr>`;
+      const rows = data.recent_shipments || [];
+      document.getElementById('tableBody').innerHTML = rows.length ? rows.map(s => `
+        <tr>
+          <td><span class="mono" style="color:var(--primary);">${UI.escapeHtml(s.tracking_id)}</span></td>
+          <td>${UI.escapeHtml(s.pickup_city || '—')} → ${UI.escapeHtml(s.drop_city || '—')}</td>
+          <td>${UI.escapeHtml(s.customer_name || '—')}</td>
+          <td>${UI.escapeHtml(s.transporter_name || '—')}</td>
+          <td>${UI.statusBadge(s.status)}</td>
+          <td>${UI.fmtMoney(s.total_amount)}</td>
+        </tr>`).join('') : emptyRow(6, 'No shipments yet', 'Shipments will appear here once bookings are created.');
+    }
+
+    function renderCustomerOverview(data) {
+      const s = data.stats || {};
+      document.getElementById('workspaceLabel').textContent = 'Customer workspace';
+      document.getElementById('statsGrid').innerHTML = [
+        statCard('Total shipments', s.total ?? 0, 'All-time bookings'),
+        statCard('Active', s.active ?? 0, 'Currently moving or pending'),
+        statCard('Delivered', s.delivered ?? 0, 'Completed shipments'),
+        statCard('Total spend', UI.fmtMoney(s.total_spend ?? 0), 'All-time shipment value'),
+      ].join('');
+
+      document.getElementById('tableTitle').textContent = 'My recent shipments';
+      document.getElementById('tableSub').textContent = 'Your latest bookings and their current status.';
+      document.getElementById('tableHead').innerHTML = `
+        <tr><th>Tracking ID</th><th>Route</th><th>Transporter</th><th>Status</th><th>Amount</th><th>Created</th></tr>`;
+      const rows = data.recent_shipments || [];
+      document.getElementById('tableBody').innerHTML = rows.length ? rows.map(s => `
+        <tr>
+          <td><span class="mono" style="color:var(--primary);">${UI.escapeHtml(s.tracking_id)}</span></td>
+          <td>${UI.escapeHtml(s.pickup_city || '—')} → ${UI.escapeHtml(s.drop_city || '—')}</td>
+          <td>${UI.escapeHtml(s.transporter_name || '—')}</td>
+          <td>${UI.statusBadge(s.status)}</td>
+          <td>${UI.fmtMoney(s.total_amount)}</td>
+          <td class="small muted">${UI.fmtDateShort(s.created_at)}</td>
+        </tr>`).join('') : emptyRow(6, 'No shipments yet', 'Your bookings will appear here. Booking flow comes in the next phase.');
+    }
+
+    function renderTransporterOverview(data) {
+      const t = data.transporter || {};
+      const s = data.stats || {};
+      document.getElementById('workspaceLabel').textContent = 'Transporter workspace';
+      if (!t.approved) {
+        showAlert('Your transporter account is pending admin approval. You can log in, but booking operations will be enabled after approval.', 'warn');
+      } else {
+        showAlert('', '');
+      }
+      document.getElementById('statsGrid').innerHTML = [
+        statCard('Approval status', t.approved ? 'Approved' : 'Pending', t.company_name || 'Transporter account'),
+        statCard('Active shipments', s.active ?? 0, 'Need attention or in progress'),
+        statCard('Delivered', s.delivered ?? 0, 'Completed deliveries'),
+        statCard('Earnings', UI.fmtMoney(s.earnings ?? 0), 'Delivered shipment total'),
+      ].join('');
+
+      document.getElementById('tableTitle').textContent = 'Recent bookings';
+      document.getElementById('tableSub').textContent = 'Latest shipment requests and assignments.';
+      document.getElementById('tableHead').innerHTML = `
+        <tr><th>Tracking ID</th><th>Route</th><th>Customer</th><th>Status</th><th>Amount</th><th>Created</th></tr>`;
+      const rows = data.recent_shipments || [];
+      document.getElementById('tableBody').innerHTML = rows.length ? rows.map(s => `
+        <tr>
+          <td><span class="mono" style="color:var(--primary);">${UI.escapeHtml(s.tracking_id)}</span></td>
+          <td>${UI.escapeHtml(s.pickup_city || '—')} → ${UI.escapeHtml(s.drop_city || '—')}</td>
+          <td>${UI.escapeHtml(s.customer_name || '—')}</td>
+          <td>${UI.statusBadge(s.status)}</td>
+          <td>${UI.fmtMoney(s.total_amount)}</td>
+          <td class="small muted">${UI.fmtDateShort(s.created_at)}</td>
+        </tr>`).join('') : emptyRow(6, 'No bookings yet', t.approved ? 'New booking requests will appear here.' : 'Bookings will appear after your account is approved.');
+    }
+
+    function renderDriverOverview(data) {
+      const d = data.driver || {};
+      const s = data.stats || {};
+      document.getElementById('workspaceLabel').textContent = 'Driver workspace';
+      document.getElementById('statsGrid').innerHTML = [
+        statCard('Active trips', s.active ?? 0, 'Assigned or in progress'),
+        statCard('Delivered', s.delivered ?? 0, 'Completed trips'),
+        statCard('Total trips', s.total ?? 0, 'All-time assignments'),
+        statCard('Availability', d.is_available ? 'Available' : 'Unavailable', d.transporter_name || 'Transporter'),
+      ].join('');
+
+      document.getElementById('tableTitle').textContent = 'My trips';
+      document.getElementById('tableSub').textContent = 'Trips assigned to you.';
+      document.getElementById('tableHead').innerHTML = `
+        <tr><th>Tracking ID</th><th>Route</th><th>Status</th><th>Expected</th><th>Created</th></tr>`;
+      const rows = data.recent_shipments || [];
+      document.getElementById('tableBody').innerHTML = rows.length ? rows.map(s => `
+        <tr>
+          <td><span class="mono" style="color:var(--primary);">${UI.escapeHtml(s.tracking_id)}</span></td>
+          <td>${UI.escapeHtml(s.pickup_city || '—')} → ${UI.escapeHtml(s.drop_city || '—')}</td>
+          <td>${UI.statusBadge(s.status)}</td>
+          <td class="small muted">${UI.fmtDateShort(s.expected_delivery_at)}</td>
+          <td class="small muted">${UI.fmtDateShort(s.created_at)}</td>
+        </tr>`).join('') : emptyRow(5, 'No trips assigned', 'Assigned trips will appear here.');
+    }
+
+    async function loadTransporters() {
+      const body = document.getElementById('transportersBody');
+      body.innerHTML = `<tr><td colspan="5" class="muted" style="padding:28px;text-align:center;">Loading...</td></tr>`;
+      try {
+        const data = await API.get('api/admin/transporters.php');
+        const rows = data.transporters || [];
+        if (!rows.length) {
+          body.innerHTML = emptyRow(5, 'No transporters', 'No transporter registrations found.');
+          return;
+        }
+        body.innerHTML = rows.map(t => {
+          const approved = !!t.approved_at;
+          const rejected = t.status === 'rejected';
+          const status = approved
+            ? '<span class="badge badge-green"><span class="status-dot"></span>Approved</span>'
+            : rejected
+              ? '<span class="badge badge-red"><span class="status-dot"></span>Rejected</span>'
+              : '<span class="badge badge-amber"><span class="status-dot"></span>Pending</span>';
+          const action = approved
+            ? `<button class="btn btn-ghost btn-sm" data-action="reject" data-id="${t.id}">Reject</button>`
+            : `<button class="btn btn-primary btn-sm" data-action="approve" data-id="${t.id}">Approve</button>`;
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:600;">${UI.escapeHtml(t.company_name || '—')}</div>
+                <div class="small muted">${UI.escapeHtml(t.license_number || 'No license')}</div>
+              </td>
+              <td>
+                <div>${UI.escapeHtml(t.name || '—')}</div>
+                <div class="small muted">${UI.escapeHtml(t.email || '')}</div>
+              </td>
+              <td>${UI.escapeHtml(t.city || '—')}</td>
+              <td>${status}</td>
+              <td>${action}</td>
+            </tr>`;
+        }).join('');
+
+        body.querySelectorAll('[data-action]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const id = parseInt(btn.dataset.id, 10);
+            const action = btn.dataset.action;
+            btn.disabled = true;
+            try {
+              const res = await API.post('api/admin/transporters.php', { transporter_id: id, action });
+              UI.toast(res.message || 'Updated.', 'success');
+              await loadTransporters();
+              await loadOverview();
+            } catch (err) {
+              UI.toast(err.message || 'Action failed.', 'error');
+              btn.disabled = false;
+            }
+          });
+        });
+      } catch (err) {
+        body.innerHTML = emptyRow(5, 'Could not load transporters', err.message || 'Please try again.');
+      }
+    }
+
+    function setupNav() {
+      document.querySelectorAll('[data-view]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const view = el.dataset.view;
+          if (!view) return;
+          e.preventDefault();
+          setView(view);
+          history.replaceState(null, '', `#${view}`);
+        });
+      });
+      window.addEventListener('hashchange', () => {
+        const view = (location.hash || '#overview').replace('#', '');
+        if (!state.user || !isAllowedView(view, state.user.role)) return setView('overview');
+        setView(view);
+      });
+    }
+
+    function configureForRole(user) {
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userRole').textContent = user.role;
+      document.getElementById('userAvatar').textContent = UI.initials(user.name);
+      document.getElementById('roleBadge').textContent = user.role.toUpperCase();
+      document.getElementById('roleBadge').className = 'badge ' + (user.role === 'admin' ? 'badge-amber' : 'badge-cyan');
+
+      const bottom = document.getElementById('bottomNavInner');
+      const addBottom = (view, label, icon) => {
+        bottom.innerHTML += `<a href="#${view}" data-view="${view}">${icon}<span>${label}</span></a>`;
+      };
+      const icons = {
+        overview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>',
+        booking: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>',
+        ship: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>',
+        vehicle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 16H9m10 0h3l-3.5-7H14V5H4v11h2"/><circle cx="7.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+        rate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+        users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+      };
+
+      if (user.role === 'admin') {
+        document.getElementById('navTransporters').style.display = 'flex';
+        addBottom('transporters', 'Transporters', icons.users);
+      }
+      if (user.role === 'customer') {
+        document.getElementById('navNewBooking').style.display = 'flex';
+        document.getElementById('navShipments').style.display = 'flex';
+        addBottom('new-booking', 'Book', icons.booking);
+        addBottom('shipments', 'Shipments', icons.ship);
+      }
+      if (user.role === 'transporter') {
+        document.getElementById('navVehicles').style.display = 'flex';
+        document.getElementById('navRates').style.display = 'flex';
+        document.getElementById('navTShipments').style.display = 'flex';
+        document.getElementById('navDrivers').style.display = 'flex';
+        addBottom('t-shipments', 'Bookings', icons.ship);
+        addBottom('vehicles', 'Vehicles', icons.vehicle);
+        addBottom('rates', 'Rates', icons.rate);
+        addBottom('drivers', 'Drivers', icons.users);
+      }
+      if (user.role === 'driver') {
+        document.getElementById('navMyTrips').style.display = 'flex';
+        addBottom('my-trips', 'My Trips', icons.ship);
+      }
+
+      // All authenticated roles get live track + notifications
+      document.getElementById('navLiveTrack').style.display = 'flex';
+      document.getElementById('navNotifications').style.display = 'flex';
+      addBottom('live-track', 'Track', icons.ship);
+      addBottom('notifications', 'Alerts', icons.users);
+
+      if (user.role === 'customer' || user.role === 'admin' || user.role === 'transporter') {
+        document.getElementById('navAnalytics').style.display = 'flex';
+      }
+      if (user.role === 'customer') {
+        document.getElementById('navHistory').style.display = 'flex';
+      }
+
+      if (user.role === 'driver') {
+        document.getElementById('driverShareControls').style.display = 'flex';
+      }
+      if (user.role === 'admin') {
+        document.getElementById('adminDemoControls').style.display = 'flex';
+      }
+
+      setupNav();
+    }
+
+    // ---------- Customer: quote + booking ----------
+    const bookingState = { pickup: null, drop: null, pickupMap: null, dropMap: null, pickupMarker: null, dropMarker: null, offers: [], selectedVehicleId: null };
+
+    async function loadMaterialsForBooking() {
+      const sel = document.getElementById('bMaterial');
+      if (!sel || sel.dataset.loaded === '1') return;
+      try {
+        const data = await API.get('api/public/materials.php');
+        (data.materials || []).forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = `${m.name}${Number(m.surcharge_percent) > 0 ? ` (+${m.surcharge_percent}% surcharge)` : ''}`;
+          sel.appendChild(opt);
+        });
+        sel.dataset.loaded = '1';
+      } catch (e) { /* ignore */ }
+    }
+
+    function initBookingMaps() {
+      if (bookingState.pickupMap || typeof L === 'undefined') return;
+      const defaultCenter = [15.8497, 74.4977]; // Belagavi
+      const defaultDrop = [12.9716, 77.5946]; // Bengaluru
+      bookingState.pickupMap = L.map('pickupMap').setView(defaultCenter, 7);
+      bookingState.dropMap = L.map('dropMap').setView(defaultDrop, 7);
+      const tiles = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+      const attr = '&copy; OpenStreetMap contributors';
+      L.tileLayer(tiles, { attribution: attr, maxZoom: 19 }).addTo(bookingState.pickupMap);
+      L.tileLayer(tiles, { attribution: attr, maxZoom: 19 }).addTo(bookingState.dropMap);
+
+      bookingState.pickupMap.on('click', (e) => {
+        bookingState.pickup = { lat: e.latlng.lat, lng: e.latlng.lng };
+        if (bookingState.pickupMarker) bookingState.pickupMarker.setLatLng(e.latlng);
+        else bookingState.pickupMarker = L.marker(e.latlng).addTo(bookingState.pickupMap);
+        document.getElementById('pickupCoordsPill').textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+      });
+      bookingState.dropMap.on('click', (e) => {
+        bookingState.drop = { lat: e.latlng.lat, lng: e.latlng.lng };
+        if (bookingState.dropMarker) bookingState.dropMarker.setLatLng(e.latlng);
+        else bookingState.dropMarker = L.marker(e.latlng).addTo(bookingState.dropMap);
+        document.getElementById('dropCoordsPill').textContent = `${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+      });
+
+      // Fix map rendering when shown after being hidden
+      setTimeout(() => { bookingState.pickupMap.invalidateSize(); bookingState.dropMap.invalidateSize(); }, 200);
+    }
+
+    function ensureMapsSized() {
+      if (bookingState.pickupMap) bookingState.pickupMap.invalidateSize();
+      if (bookingState.dropMap) bookingState.dropMap.invalidateSize();
+    }
+
+    function bookingPayload() {
+      return {
+        pickup_address: document.getElementById('bPickupAddress').value.trim(),
+        drop_address: document.getElementById('bDropAddress').value.trim(),
+        pickup_city: document.getElementById('bPickupCity').value.trim(),
+        drop_city: document.getElementById('bDropCity').value.trim(),
+        pickup_lat: bookingState.pickup?.lat,
+        pickup_lng: bookingState.pickup?.lng,
+        drop_lat: bookingState.drop?.lat,
+        drop_lng: bookingState.drop?.lng,
+        actual_kg: parseFloat(document.getElementById('bWeight').value),
+        length_cm: parseFloat(document.getElementById('bLength').value || 0),
+        width_cm: parseFloat(document.getElementById('bWidth').value || 0),
+        height_cm: parseFloat(document.getElementById('bHeight').value || 0),
+        packages: parseInt(document.getElementById('bPackages').value || '1', 10),
+        material_id: parseInt(document.getElementById('bMaterial').value || '0', 10),
+        is_express: document.getElementById('bExpress').value === '1',
+        notes: document.getElementById('bNotes').value.trim(),
+      };
+    }
+
+    function renderOffers(data) {
+      const wrap = document.getElementById('offersList');
+      const offers = data.offers || [];
+      bookingState.offers = offers;
+      bookingState.selectedVehicleId = null;
+      const dist = data.distance || {};
+      document.getElementById('offersSub').textContent = offers.length
+        ? `${offers.length} offer(s) · Distance ${Number(dist.distance_km||0).toFixed(2)} km (${dist.source || 'estimated'}) · Chargeable ${Number(data.chargeable_kg||0).toFixed(2)} kg`
+        : `No eligible vehicles found. Distance ${Number(dist.distance_km||0).toFixed(2)} km (${dist.source || 'estimated'}).`;
+      if (!offers.length) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:20px;"><h3>No eligible vehicles</h3><p>Try a smaller load or ask a transporter to add a higher-capacity active vehicle.</p></div>`;
+        return;
+      }
+      wrap.innerHTML = `<div class="stack">${offers.map(o => offerCard(o)).join('')}</div>`;
+      wrap.querySelectorAll('[data-book-vehicle]').forEach(btn => {
+        btn.addEventListener('click', () => bookOffer(parseInt(btn.dataset.bookVehicle, 10), btn));
+      });
+      wrap.querySelectorAll('[data-select-offer]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          bookingState.selectedVehicleId = parseInt(card.dataset.selectOffer, 10);
+          wrap.querySelectorAll('.offer-card').forEach(c => c.classList.toggle('selected', parseInt(c.dataset.selectOffer,10) === bookingState.selectedVehicleId));
+        });
+      });
+    }
+
+    function offerCard(o) {
+      const b = o.breakdown || {};
+      const tags = (o.tags || []).map(t => {
+        if (t === 'cheapest') return '<span class="tag tag-cheapest">Cheapest</span>';
+        if (t === 'fastest') return '<span class="tag tag-fastest">Fastest</span>';
+        if (t === 'top_rated') return '<span class="tag tag-rated">Top rated</span>';
+        return '';
+      }).join(' ');
+      return `
+        <div class="offer-card" data-select-offer="${o.vehicle_id}">
+          <div class="offer-top">
+            <div>
+              <div style="font-weight:700; font-size:1rem;">${UI.escapeHtml(o.transporter_name)} <span class="muted small">· ${UI.escapeHtml(o.vehicle_name)}</span></div>
+              <div class="small muted" style="margin-top:4px;">${UI.escapeHtml(o.vehicle_type || '')} · ${UI.escapeHtml(o.vehicle_reg || '')} · Capacity ${Number(o.capacity_kg).toLocaleString('en-IN')} kg · Avg ${Number(o.avg_speed_kmph).toFixed(0)} km/h</div>
+              <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">${tags || '<span class="pill">Available</span>'}${o.rating_count > 0 ? `<span class="pill">★ ${Number(o.avg_rating).toFixed(1)} (${o.rating_count})</span>` : `<span class="pill">New transporter</span>`}</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="offer-price">${UI.fmtMoney(o.total_amount)}</div>
+              <div class="small muted">ETA ${o.eta_hours != null ? Number(o.eta_hours).toFixed(1) + ' hrs' : '—'}</div>
+            </div>
+          </div>
+          <div class="breakdown-grid">
+            <div class="k">Chargeable weight</div><div class="v">${Number(b.chargeable_kg).toFixed(2)} kg</div>
+            <div class="k">Freight (max of min/base+rate)</div><div class="v">${UI.fmtMoney(b.freight)}</div>
+            <div class="k">Material surcharge (${Number(b.material_surcharge_percent).toFixed(2)}%)</div><div class="v">${UI.fmtMoney(b.material_surcharge)}</div>
+            <div class="k">Express fee</div><div class="v">${UI.fmtMoney(b.express_fee)}</div>
+            <div class="k">Tax (${Number(b.tax_percent).toFixed(2)}%)</div><div class="v">${UI.fmtMoney(b.tax_amount)}</div>
+            <div class="k breakdown-total">Total</div><div class="v breakdown-total" style="color:var(--primary);">${UI.fmtMoney(b.total)}</div>
+          </div>
+          <div class="muted-note">Rate ${UI.fmtMoney(b.rate_per_tonne_km)}/tonne-km · Base ${UI.fmtMoney(b.base_fee)} · Min ${UI.fmtMoney(b.min_charge)} · Distance ${Number(b.distance_km).toFixed(2)} km (${UI.escapeHtml(b.distance_source || '')})</div>
+          <div class="form-actions" style="margin-top:14px;">
+            <button class="btn btn-primary btn-sm" data-book-vehicle="${o.vehicle_id}">Book this transporter</button>
+          </div>
+        </div>`;
+    }
+
+    async function bookOffer(vehicleId, btn) {
+      if (!confirm('Confirm booking with the selected transporter? The server will recalculate and save the price snapshot.')) return;
+      const err = document.getElementById('quoteError');
+      err.textContent = '';
+      UI.setLoading(btn, true);
+      try {
+        const payload = bookingPayload();
+        payload.vehicle_id = vehicleId;
+        const data = await API.post('api/customer/book.php', payload);
+        UI.toast(`Booking created: ${data.shipment.tracking_id}`, 'success');
+        document.getElementById('quoteMeta').textContent = `Booked ${data.shipment.tracking_id} (${UI.fmtMoney(data.shipment.total_amount)})`;
+        await loadOverview();
+        location.hash = '#shipments';
+      } catch (e) {
+        err.textContent = e.message || 'Booking failed.';
+        UI.toast(e.message || 'Booking failed.', 'error');
+      } finally {
+        UI.setLoading(btn, false);
+      }
+    }
+
+    document.getElementById('bookingQuoteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('quoteError');
+      const btn = document.getElementById('getQuotesBtn');
+      err.textContent = '';
+      if (!bookingState.pickup || !bookingState.drop) {
+        err.textContent = 'Please select both pickup and drop locations on the maps.';
+        return;
+      }
+      UI.setLoading(btn, true);
+      try {
+        const data = await API.post('api/customer/quote.php', bookingPayload());
+        renderOffers(data);
+        ensureMapsSized();
+      } catch (e) {
+        err.textContent = e.message || 'Could not get quotes.';
+      } finally {
+        UI.setLoading(btn, false);
+      }
+    });
+
+    async function loadMyShipments() {
+      const body = document.getElementById('shipmentsBody');
+      body.innerHTML = `<tr><td colspan="7" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr>`;
+      try {
+        const data = await API.get('api/customer/shipments.php');
+        const rows = data.shipments || [];
+        body.innerHTML = rows.length ? rows.map(s => `
+          <tr>
+            <td><span class="mono" style="color:var(--primary);">${UI.escapeHtml(s.tracking_id)}</span><div><a class="small" href="invoice.html?shipment_id=${encodeURIComponent(s.id)}" target="_blank">Invoice</a></div></td>
+            <td>${UI.escapeHtml(s.pickup_city || '—')} → ${UI.escapeHtml(s.drop_city || '—')}<div class="small muted">${Number(s.distance_km).toFixed(1)} km (${UI.escapeHtml(s.distance_source || '')})</div></td>
+            <td>${UI.escapeHtml(s.transporter_name || '—')}<div class="small muted">${UI.escapeHtml(s.vehicle_name || '')}</div></td>
+            <td>${UI.statusBadge(s.status)}</td>
+            <td>${UI.fmtMoney(s.total_amount)}</td>
+            <td class="mono">${s.status !== 'DELIVERED' && s.status !== 'CANCELLED' && s.status !== 'REJECTED' ? UI.escapeHtml(s.delivery_otp || '—') : '<span class="muted">—</span>'}</td>
+            <td class="small muted">${UI.fmtDateShort(s.created_at)}</td>
+          </tr>`).join('') : emptyRow(7, 'No shipments yet', 'Create a booking from the New booking page.');
+      } catch (e) {
+        body.innerHTML = emptyRow(7, 'Could not load shipments', e.message || 'Please try again.');
+      }
+    }
+    document.getElementById('refreshShipmentsBtn').addEventListener('click', loadMyShipments);
+
+    // ---------- Transporter: vehicles ----------
+    async function loadVehicles() {
+      const body = document.getElementById('vehiclesBody');
+      body.innerHTML = `<tr><td colspan="5" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr>`;
+      try {
+        const data = await API.get('api/transporter/vehicles.php');
+        const rows = data.vehicles || [];
+        body.innerHTML = rows.length ? rows.map(v => `
+          <tr>
+            <td><div style="font-weight:600;">${UI.escapeHtml(v.name)}</div><div class="small muted">${UI.escapeHtml(v.vehicle_type)} · ${UI.escapeHtml(v.reg_number)}</div></td>
+            <td>${Number(v.capacity_kg).toLocaleString('en-IN')} kg<div class="small muted">${Number(v.avg_speed_kmph).toFixed(0)} km/h avg</div></td>
+            <td>${UI.fmtMoney(v.rate_per_tonne_km)}/t-km<div class="small muted">Base ${UI.fmtMoney(v.base_fee)} · Min ${UI.fmtMoney(v.min_charge)}</div></td>
+            <td>${UI.escapeHtml(v.status)}</td>
+            <td><button class="btn btn-ghost btn-sm" data-edit-vehicle='${JSON.stringify(v).replace(/'/g,"&#39;")}'>Edit</button></td>
+          </tr>`).join('') : emptyRow(5, 'No vehicles yet', 'Add your first vehicle to receive quote requests.');
+        body.querySelectorAll('[data-edit-vehicle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const v = JSON.parse(btn.getAttribute('data-edit-vehicle'));
+            document.getElementById('vehicleId').value = v.id;
+            document.getElementById('vName').value = v.name || '';
+            document.getElementById('vType').value = v.vehicle_type || '';
+            document.getElementById('vReg').value = v.reg_number || '';
+            document.getElementById('vCapacity').value = v.capacity_kg || '';
+            document.getElementById('vRate').value = v.rate_per_tonne_km || 0;
+            document.getElementById('vBase').value = v.base_fee || 0;
+            document.getElementById('vMin').value = v.min_charge || 0;
+            document.getElementById('vSpeed').value = v.avg_speed_kmph || 40;
+            document.getElementById('vStatus').value = v.status || 'active';
+            document.getElementById('vehicleFormTitle').textContent = 'Edit vehicle';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      } catch (e) {
+        body.innerHTML = emptyRow(5, 'Could not load vehicles', e.message || 'Please try again.');
+      }
+    }
+
+    document.getElementById('vehicleForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('vehicleError');
+      err.textContent = '';
+      const btn = document.getElementById('saveVehicleBtn');
+      UI.setLoading(btn, true);
+      const id = parseInt(document.getElementById('vehicleId').value || '0', 10);
+      const payload = {
+        id: id || undefined,
+        name: document.getElementById('vName').value.trim(),
+        vehicle_type: document.getElementById('vType').value.trim(),
+        reg_number: document.getElementById('vReg').value.trim(),
+        capacity_kg: parseFloat(document.getElementById('vCapacity').value),
+        rate_per_tonne_km: parseFloat(document.getElementById('vRate').value),
+        base_fee: parseFloat(document.getElementById('vBase').value),
+        min_charge: parseFloat(document.getElementById('vMin').value),
+        avg_speed_kmph: parseFloat(document.getElementById('vSpeed').value),
+        status: document.getElementById('vStatus').value,
+      };
+      try {
+        const data = id ? await API.put('api/transporter/vehicles.php', payload) : await API.post('api/transporter/vehicles.php', payload);
+        UI.toast(data.message || 'Saved.', 'success');
+        resetVehicleForm();
+        await loadVehicles();
+      } catch (e2) {
+        err.textContent = e2.message || 'Save failed.';
+      } finally {
+        UI.setLoading(btn, false);
+      }
+    });
+    function resetVehicleForm() {
+      document.getElementById('vehicleForm').reset();
+      document.getElementById('vehicleId').value = '';
+      document.getElementById('vehicleFormTitle').textContent = 'Add vehicle';
+      document.getElementById('vehicleError').textContent = '';
+    }
+    document.getElementById('resetVehicleBtn').addEventListener('click', resetVehicleForm);
+    document.getElementById('refreshVehiclesBtn').addEventListener('click', loadVehicles);
+
+    // ---------- Transporter: rates ----------
+    let ratesCache = [];
+    async function loadMaterialsAndVehiclesForRates() {
+      try {
+        const [mats, vehs] = await Promise.all([API.get('api/public/materials.php'), API.get('api/transporter/vehicles.php')]);
+        const mSel = document.getElementById('rMaterial');
+        const vSel = document.getElementById('rVehicle');
+        if (mSel.options.length <= 1) {
+          (mats.materials || []).forEach(m => { const o=document.createElement('option'); o.value=m.id; o.textContent=m.name; mSel.appendChild(o); });
+        }
+        if (vSel.options.length <= 1) {
+          (vehs.vehicles || []).forEach(v => { const o=document.createElement('option'); o.value=v.id; o.textContent=`${v.name} (${v.reg_number})`; vSel.appendChild(o); });
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    async function loadRates() {
+      const body = document.getElementById('ratesBody');
+      body.innerHTML = `<tr><td colspan="6" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr>`;
+      try {
+        const data = await API.get('api/transporter/rates.php');
+        ratesCache = data.rates || [];
+        body.innerHTML = ratesCache.length ? ratesCache.map(r => `
+          <tr>
+            <td><div style="font-weight:600;">${UI.escapeHtml(r.vehicle_name || 'Any vehicle')}</div><div class="small muted">${UI.escapeHtml(r.material_name || 'Any material')}</div></td>
+            <td>${UI.fmtMoney(r.rate_per_tonne_km)}</td>
+            <td>${UI.fmtMoney(r.base_fee)} / ${UI.fmtMoney(r.min_charge)}</td>
+            <td>${Number(r.express_surcharge_percent).toFixed(2)}%</td>
+            <td>${Number(r.is_active) ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-gray">Inactive</span>'}</td>
+            <td><button class="btn btn-ghost btn-sm" data-edit-rate="${r.id}">Edit</button></td>
+          </tr>`).join('') : emptyRow(6, 'No rate rules yet', 'Add a rule to override vehicle defaults for specific materials or vehicles.');
+        body.querySelectorAll('[data-edit-rate]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const r = ratesCache.find(x => String(x.id) === String(btn.dataset.editRate));
+            if (!r) return;
+            document.getElementById('rateId').value = r.id;
+            document.getElementById('rVehicle').value = r.vehicle_id || '';
+            document.getElementById('rMaterial').value = r.material_id || '';
+            document.getElementById('rRate').value = r.rate_per_tonne_km;
+            document.getElementById('rBase').value = r.base_fee;
+            document.getElementById('rMin').value = r.min_charge;
+            document.getElementById('rExpress').value = r.express_surcharge_percent;
+            document.getElementById('rActive').value = String(Number(r.is_active));
+            document.getElementById('rateFormTitle').textContent = 'Edit rate rule';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      } catch (e) {
+        body.innerHTML = emptyRow(6, 'Could not load rates', e.message || 'Please try again.');
+      }
+    }
+
+    document.getElementById('rateForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('rateError'); err.textContent = '';
+      const btn = document.getElementById('saveRateBtn'); UI.setLoading(btn, true);
+      const id = parseInt(document.getElementById('rateId').value || '0', 10);
+      const payload = {
+        id: id || undefined,
+        vehicle_id: parseInt(document.getElementById('rVehicle').value || '0', 10),
+        material_id: parseInt(document.getElementById('rMaterial').value || '0', 10),
+        rate_per_tonne_km: parseFloat(document.getElementById('rRate').value),
+        base_fee: parseFloat(document.getElementById('rBase').value || '0'),
+        min_charge: parseFloat(document.getElementById('rMin').value || '0'),
+        express_surcharge_percent: parseFloat(document.getElementById('rExpress').value || '0'),
+        is_active: document.getElementById('rActive').value === '1',
+      };
+      try {
+        const data = id ? await API.put('api/transporter/rates.php', payload) : await API.post('api/transporter/rates.php', payload);
+        UI.toast(data.message || 'Saved.', 'success');
+        resetRateForm();
+        await loadRates();
+      } catch (e2) {
+        err.textContent = e2.message || 'Save failed.';
+      } finally { UI.setLoading(btn, false); }
+    });
+    function resetRateForm() {
+      document.getElementById('rateForm').reset();
+      document.getElementById('rateId').value = '';
+      document.getElementById('rateFormTitle').textContent = 'Add rate rule';
+      document.getElementById('rateError').textContent = '';
+    }
+    document.getElementById('resetRateBtn').addEventListener('click', resetRateForm);
+    document.getElementById('refreshRatesBtn').addEventListener('click', loadRates);
+
+    // ---------- Transporter: bookings / drivers ----------
+    let driverOptions = [];
+    async function loadDriversForAssign() {
+      try {
+        const data = await API.get('api/transporter/drivers.php');
+        driverOptions = data.drivers || [];
+      } catch (e) { driverOptions = []; }
+    }
+
+    async function loadTShipments() {
+      const body = document.getElementById('tShipmentsBody');
+      body.innerHTML = `<tr><td colspan="6" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr>`;
+      try {
+        const data = await API.get('api/transporter/shipments.php');
+        const rows = data.shipments || [];
+        body.innerHTML = rows.length ? rows.map(s => {
+          const actions = renderTShipmentActions(s);
+          return `<tr>
+            <td><span class="mono" style="color:var(--primary);">${UI.escapeHtml(s.tracking_id)}</span><div class="small muted">${UI.fmtDateShort(s.created_at)}</div></td>
+            <td>${UI.escapeHtml(s.pickup_city||'—')} → ${UI.escapeHtml(s.drop_city||'—')}<div class="small muted">${Number(s.distance_km).toFixed(1)} km</div></td>
+            <td>${UI.escapeHtml(s.customer_name||'—')}<div class="small muted">${UI.escapeHtml(s.customer_phone||'')}</div></td>
+            <td>${UI.escapeHtml(s.vehicle_name||'—')}<div class="small muted">${UI.escapeHtml(s.driver_name||'No driver assigned')}</div></td>
+            <td>${UI.statusBadge(s.status)}</td>
+            <td>${actions}</td>
+          </tr>`;
+        }).join('') : emptyRow(6, 'No bookings yet', 'Customer booking requests will appear here.');
+        bindTShipmentActions();
+      } catch (e) {
+        body.innerHTML = emptyRow(6, 'Could not load bookings', e.message || 'Please try again.');
+      }
+    }
+
+    function renderTShipmentActions(s) {
+      if (s.status === 'REQUESTED') {
+        return `<div class="row" style="gap:8px;">
+          <button class="btn btn-primary btn-sm" data-t-action="accept" data-id="${s.id}">Accept</button>
+          <button class="btn btn-ghost btn-sm" data-t-action="reject" data-id="${s.id}">Reject</button>
+        </div>`;
+      }
+      if (s.status === 'ACCEPTED') {
+        const opts = driverOptions.map(d => `<option value="${d.id}">${UI.escapeHtml(d.name)} (${UI.escapeHtml(d.email)})</option>`).join('');
+        return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select data-driver-for="${s.id}" style="max-width:220px;padding:8px 10px;"><option value="">Select driver</option>${opts}</select>
+          <button class="btn btn-primary btn-sm" data-t-action="assign" data-id="${s.id}">Assign</button>
+        </div>`;
+      }
+      return `<span class="small muted">No action</span>`;
+    }
+
+    function bindTShipmentActions() {
+      document.querySelectorAll('[data-t-action]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = parseInt(btn.dataset.id, 10);
+          const action = btn.dataset.action;
+          const payload = { shipment_id: id, action };
+          if (action === 'assign') {
+            const sel = document.querySelector(`[data-driver-for="${id}"]`);
+            payload.driver_id = parseInt(sel?.value || '0', 10);
+            if (!payload.driver_id) { UI.toast('Select a driver first.', 'warn'); return; }
+          }
+          if (action === 'reject' && !confirm('Reject this booking request?')) return;
+          btn.disabled = true;
+          try {
+            const res = await API.post('api/transporter/shipment_action.php', payload);
+            UI.toast(res.message || 'Updated.', 'success');
+            await loadTShipments();
+            await loadOverview();
+          } catch (e) {
+            UI.toast(e.message || 'Action failed.', 'error');
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+    document.getElementById('refreshTShipmentsBtn').addEventListener('click', async () => { await loadDriversForAssign(); await loadTShipments(); });
+
+    async function loadDrivers() {
+      const body = document.getElementById('driversBody');
+      body.innerHTML = `<tr><td colspan="4" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr>`;
+      try {
+        const data = await API.get('api/transporter/drivers.php');
+        const rows = data.drivers || [];
+        driverOptions = rows;
+        body.innerHTML = rows.length ? rows.map(d => `
+          <tr>
+            <td><div style="font-weight:600;">${UI.escapeHtml(d.name)}</div><div class="small muted">${UI.escapeHtml(d.email)}</div></td>
+            <td>${UI.escapeHtml(d.phone || '—')}</td>
+            <td>${UI.escapeHtml(d.license_number || '—')}</td>
+            <td>${d.status === 'active' ? '<span class="badge badge-green">Active</span>' : '<span class="badge badge-gray">Inactive</span>'}</td>
+          </tr>`).join('') : emptyRow(4, 'No drivers yet', 'Create a driver account to assign shipments.');
+      } catch (e) {
+        body.innerHTML = emptyRow(4, 'Could not load drivers', e.message || 'Please try again.');
+      }
+    }
+    document.getElementById('refreshDriversBtn').addEventListener('click', loadDrivers);
+    document.getElementById('driverForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('driverError'); err.textContent = '';
+      const btn = document.getElementById('saveDriverBtn'); UI.setLoading(btn, true);
+      try {
+        const payload = {
+          name: document.getElementById('dName').value.trim(),
+          email: document.getElementById('dEmail').value.trim(),
+          phone: document.getElementById('dPhone').value.trim(),
+          license_number: document.getElementById('dLicense').value.trim(),
+          password: document.getElementById('dPassword').value,
+        };
+        const res = await API.post('api/transporter/drivers.php', payload);
+        UI.toast(res.message || 'Driver created.', 'success');
+        document.getElementById('driverForm').reset();
+        await loadDrivers();
+      } catch (e2) { err.textContent = e2.message || 'Failed.'; }
+      finally { UI.setLoading(btn, false); }
+    });
+
+    // ---------- Driver: trips ---------- (continued below)
+    // ---------- Live tracking / polling / chat / demo ----------
+    let liveMap = null, liveMarker = null, liveRouteLine = null, pickupMarkerLive = null, dropMarkerLive = null;
+    let selectedTrackShipmentId = null;
+    let pollTimer = null, pollDelay = 3000, lastEventId = 0, pollFailures = 0;
+    let chatAfterId = 0;
+    let shareWatchId = null, lastShareAt = 0;
+    let demoAutoTimer = null;
+
+    function ensureLiveMap() {
+      if (liveMap || typeof L === 'undefined') return;
+      liveMap = L.map('liveMap').setView([15.8497, 74.4977], 7);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(liveMap);
+    }
+
+    async function loadTrackShipments() {
+      const sel = document.getElementById('trackShipmentSelect');
+      try {
+        let rows = [];
+        if (state.user.role === 'admin') {
+          const d = await API.get('api/admin/overview.php');
+          rows = (d.recent_shipments || []).map(s => ({ id: s.id, tracking_id: s.tracking_id, status: s.status, pickup_city: s.pickup_city, drop_city: s.drop_city }));
+        } else if (state.user.role === 'customer') {
+          const d = await API.get('api/customer/shipments.php');
+          rows = d.shipments || [];
+        } else if (state.user.role === 'transporter') {
+          const d = await API.get('api/transporter/shipments.php');
+          rows = d.shipments || [];
+        } else if (state.user.role === 'driver') {
+          const d = await API.get('api/driver/shipments.php');
+          rows = d.shipments || [];
+        }
+        const current = selectedTrackShipmentId;
+        sel.innerHTML = rows.length ? rows.map(s => `<option value="${s.id}">${UI.escapeHtml(s.tracking_id)} — ${UI.escapeHtml(s.pickup_city||'')}→${UI.escapeHtml(s.drop_city||'')} (${UI.escapeHtml(s.status)})</option>`).join('') : '<option value="">No shipments available</option>';
+        if (current && rows.some(r => String(r.id) === String(current))) sel.value = String(current);
+        if (!selectedTrackShipmentId && rows.length) selectedTrackShipmentId = parseInt(sel.value,10);
+        if (rows.length) await loadSelectedShipmentTrack();
+      } catch (e) {
+        sel.innerHTML = '<option value="">Could not load shipments</option>';
+      }
+    }
+
+    async function loadSelectedShipmentTrack() {
+      const sel = document.getElementById('trackShipmentSelect');
+      const id = parseInt(sel.value || '0', 10);
+      if (!id) return;
+      selectedTrackShipmentId = id;
+      chatAfterId = 0;
+      await Promise.all([loadShipmentDetail(id), loadChat(id, true)]);
+    }
+
+    async function loadShipmentDetail(id) {
+      try {
+        const data = await API.get(`api/shipment_detail.php?shipment_id=${encodeURIComponent(id)}`);
+        renderShipmentDetail(data);
+      } catch (e) {
+        document.getElementById('mapMeta').textContent = e.message || 'Could not load shipment.';
+      }
+    }
+
+    function renderShipmentDetail(data) {
+      ensureLiveMap();
+      const s = data.shipment;
+      const loc = data.location;
+      document.getElementById('mapMeta').textContent = `${s.tracking_id} · ${s.pickup_city || ''} → ${s.drop_city || ''} · ${s.distance_km} km (${s.distance_source})`;
+      document.getElementById('liveStatusPill').textContent = s.status;
+      document.getElementById('chatShipmentPill').textContent = s.tracking_id;
+
+      const delayEl = document.getElementById('delayAlert');
+      if (s.delayed) { delayEl.style.display='block'; delayEl.textContent = `Delay alert: expected delivery was ${UI.fmtDate(s.expected_delivery_at)} but shipment is not delivered yet.`; }
+      else { delayEl.style.display='none'; delayEl.textContent=''; }
+
+      // map
+      const pickup = [s.pickup_lat, s.pickup_lng];
+      const drop = [s.drop_lat, s.drop_lng];
+      if (pickupMarkerLive) pickupMarkerLive.setLatLng(pickup); else pickupMarkerLive = L.marker(pickup).addTo(liveMap).bindPopup('Pickup');
+      if (dropMarkerLive) dropMarkerLive.setLatLng(drop); else dropMarkerLive = L.marker(drop).addTo(liveMap).bindPopup('Drop');
+      const linePoints = [pickup, drop];
+      if (liveRouteLine) liveRouteLine.setLatLngs(linePoints); else liveRouteLine = L.polyline(linePoints, {color:'#22d3ee', weight:4, opacity:0.8}).addTo(liveMap);
+
+      if (loc) {
+        const pos = [parseFloat(loc.lat), parseFloat(loc.lng)];
+        if (liveMarker) liveMarker.setLatLng(pos);
+        else liveMarker = L.marker(pos).addTo(liveMap).bindPopup('Truck');
+        document.getElementById('locationMeta').textContent = `Last location: ${pos[0].toFixed(5)}, ${pos[1].toFixed(5)} at ${UI.fmtDate(loc.recorded_at)}${loc.speed_kmph ? ' · ' + Number(loc.speed_kmph).toFixed(1) + ' km/h' : ''}`;
+        liveMap.fitBounds(L.latLngBounds([pickup, drop, pos]), {padding:[30,30]});
+      } else {
+        if (liveMarker) { liveMap.removeLayer(liveMarker); liveMarker = null; }
+        document.getElementById('locationMeta').textContent = 'No live location yet. (Demo mode can simulate movement.)';
+        liveMap.fitBounds(L.latLngBounds([pickup, drop]), {padding:[30,30]});
+      }
+
+      // timeline
+      const tl = data.timeline || [];
+      document.getElementById('liveTimeline').innerHTML = tl.length ? tl.map(t => `
+        <div class="timeline-item done">
+          <div class="t-title">${UI.escapeHtml((t.status||'').replace(/_/g,' '))}</div>
+          <div class="t-meta">${UI.fmtDate(t.created_at)}</div>
+          ${t.note ? `<div class="t-note">${UI.escapeHtml(t.note)}</div>` : ''}
+        </div>`).join('') : '<div class="muted small">No tracking events yet.</div>';
+    }
+
+    // Chat
+    async function loadChat(shipmentId, reset=false) {
+      if (!shipmentId) return;
+      try {
+        const url = `api/messages.php?shipment_id=${encodeURIComponent(shipmentId)}&after_id=${encodeURIComponent(reset?0:chatAfterId)}`;
+        const data = await API.get(url);
+        const msgs = data.messages || [];
+        const box = document.getElementById('chatMessages');
+        if (reset) { box.innerHTML = ''; chatAfterId = 0; }
+        if (reset && msgs.length === 0) box.innerHTML = '<div class="muted small">No messages yet. Start the conversation.</div>';
+        if (msgs.length && box.querySelector('.muted')) box.innerHTML = '';
+        msgs.forEach(m => {
+          chatAfterId = Math.max(chatAfterId, parseInt(m.id,10));
+          const mine = Number(m.sender_user_id) === Number(state.user.id);
+          const div = document.createElement('div');
+          div.style.marginBottom = '10px';
+          div.style.textAlign = mine ? 'right' : 'left';
+          div.innerHTML = `<div style="display:inline-block;max-width:85%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:${mine?'rgba(34,211,238,0.12)':'rgba(255,255,255,0.04)'};">
+            <div class="small" style="color:var(--text-soft);margin-bottom:4px;">${UI.escapeHtml(m.sender_name)} · ${UI.escapeHtml(m.sender_role)}</div>
+            <div style="font-size:0.92rem;">${UI.escapeHtml(m.message)}</div>
+            <div class="small muted" style="margin-top:4px;">${UI.fmtDate(m.created_at)}</div>
+          </div>`;
+          box.appendChild(div);
+        });
+        if (msgs.length) box.scrollTop = box.scrollHeight;
+      } catch (e) { /* ignore */ }
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg || !selectedTrackShipmentId) return;
+      try {
+        await API.post('api/messages.php', { shipment_id: selectedTrackShipmentId, message: msg });
+        input.value = '';
+        await loadChat(selectedTrackShipmentId, false);
+      } catch (err) { UI.toast(err.message || 'Message failed.', 'error'); }
+    });
+
+    document.getElementById('refreshTrackBtn').addEventListener('click', async () => { await loadTrackShipments(); });
+    document.getElementById('trackShipmentSelect').addEventListener('change', loadSelectedShipmentTrack);
+
+    // Demo mode
+    async function demoStep() {
+      if (!selectedTrackShipmentId) return UI.toast('Select a shipment first.', 'warn');
+      try {
+        const res = await API.post('api/admin/demo_mode.php', { shipment_id: selectedTrackShipmentId });
+        document.getElementById('demoBadge').style.display = 'block';
+        document.getElementById('demoStatus').textContent = `SIMULATED progress ${(res.progress*100).toFixed(0)}%`;
+        await loadShipmentDetail(selectedTrackShipmentId);
+      } catch (e) { UI.toast(e.message || 'Demo step failed.', 'error'); }
+    }
+    document.getElementById('demoStepBtn').addEventListener('click', demoStep);
+    document.getElementById('demoAutoBtn').addEventListener('click', () => {
+      if (demoAutoTimer) { clearInterval(demoAutoTimer); demoAutoTimer = null; document.getElementById('demoAutoBtn').textContent='Auto simulate'; document.getElementById('demoStatus').textContent='Auto demo stopped.'; return; }
+      demoAutoTimer = setInterval(demoStep, 3000);
+      document.getElementById('demoAutoBtn').textContent='Stop auto';
+      document.getElementById('demoStatus').textContent='Auto demo running (SIMULATED).';
+    });
+
+    // Driver location sharing
+    async function sendDriverLocation(pos) {
+      if (!selectedTrackShipmentId) return;
+      const now = Date.now();
+      if (now - lastShareAt < 10000) return;
+      lastShareAt = now;
+      const coords = pos.coords;
+      try {
+        await API.post('api/driver/location.php', {
+          shipment_id: selectedTrackShipmentId,
+          lat: coords.latitude,
+          lng: coords.longitude,
+          speed_kmph: coords.speed ? (coords.speed * 3.6) : null,
+          heading_deg: coords.heading ?? null,
+        });
+        document.getElementById('shareStatus').textContent = `Sharing location (last sent ${new Date().toLocaleTimeString()}).`;
+      } catch (e) {
+        document.getElementById('shareStatus').textContent = `Share error: ${e.message}`;
+      }
+    }
+    document.getElementById('startShareBtn').addEventListener('click', () => {
+      if (!navigator.geolocation) { UI.toast('Geolocation not supported.', 'error'); return; }
+      if (!selectedTrackShipmentId) { UI.toast('Select an active trip first.', 'warn'); return; }
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        UI.toast('Geolocation needs HTTPS or localhost.', 'warn');
+      }
+      shareWatchId = navigator.geolocation.watchPosition(sendDriverLocation, (err) => {
+        document.getElementById('shareStatus').textContent = `Location error: ${err.message}`;
+      }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 });
+      document.getElementById('startShareBtn').style.display = 'none';
+      document.getElementById('stopShareBtn').style.display = 'inline-flex';
+      document.getElementById('shareStatus').textContent = 'Sharing location...';
+    });
+    document.getElementById('stopShareBtn').addEventListener('click', () => {
+      if (shareWatchId !== null) navigator.geolocation.clearWatch(shareWatchId);
+      shareWatchId = null;
+      document.getElementById('startShareBtn').style.display = 'inline-flex';
+      document.getElementById('stopShareBtn').style.display = 'none';
+      document.getElementById('shareStatus').textContent = 'Location sharing is off.';
+    });
+    async function loadMyTrips() {
+      const body = document.getElementById('tripsBody');
+      body.innerHTML = `<tr><td colspan="5" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr>`;
+      try {
+        const data = await API.get('api/driver/shipments.php');
+        const rows = data.shipments || [];
+        body.innerHTML = rows.length ? rows.map(s => `<tr>
+          <td><span class="mono" style="color:var(--primary);">${UI.escapeHtml(s.tracking_id)}</span><div class="small muted">${UI.escapeHtml(s.vehicle_name||'')}</div></td>
+          <td>${UI.escapeHtml(s.pickup_city||'—')} → ${UI.escapeHtml(s.drop_city||'—')}<div class="small muted">${UI.escapeHtml(s.pickup_address||'')}</div></td>
+          <td>${UI.escapeHtml(s.customer_name||'—')}<div class="small muted">${UI.escapeHtml(s.customer_phone||'')}</div></td>
+          <td>${UI.statusBadge(s.status)}</td>
+          <td>${renderDriverAction(s)}</td>
+        </tr>`).join('') : emptyRow(5, 'No trips assigned', 'When a transporter assigns you, trips appear here.');
+        bindDriverActions();
+      } catch (e) {
+        body.innerHTML = emptyRow(5, 'Could not load trips', e.message || 'Please try again.');
+      }
+    }
+
+    function renderDriverAction(s) {
+      const map = {
+        'ASSIGNED': {action:'picked_up', label:'Mark picked up'},
+        'PICKED_UP': {action:'in_transit', label:'Start transit'},
+        'IN_TRANSIT': {action:'out_for_delivery', label:'Out for delivery'},
+        'OUT_FOR_DELIVERY': {action:'delivered', label:'Mark delivered'},
+      };
+      const next = map[s.status];
+      if (!next) return '<span class="small muted">—</span>';
+      if (next.action === 'delivered') {
+        return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="text" maxlength="6" placeholder="OTP" data-otp-for="${s.id}" style="width:110px;padding:8px 10px;">
+          <button class="btn btn-primary btn-sm" data-d-action="delivered" data-id="${s.id}">Confirm delivery</button>
+        </div>`;
+      }
+      return `<button class="btn btn-primary btn-sm" data-d-action="${next.action}" data-id="${s.id}">${next.label}</button>`;
+    }
+
+    function bindDriverActions() {
+      document.querySelectorAll('[data-d-action]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = parseInt(btn.dataset.id, 10);
+          const action = btn.dataset.action;
+          const payload = { shipment_id: id, action };
+          if (action === 'delivered') {
+            const otp = document.querySelector(`[data-otp-for="${id}"]`)?.value?.trim() || '';
+            if (!/^\d{6}$/.test(otp)) { UI.toast('Enter the 6-digit delivery OTP.', 'warn'); return; }
+            payload.otp = otp;
+          }
+          btn.disabled = true;
+          try {
+            const res = await API.post('api/driver/shipment_action.php', payload);
+            UI.toast(res.message || 'Updated.', 'success');
+            await loadMyTrips();
+            await loadOverview();
+          } catch (e) {
+            UI.toast(e.message || 'Update failed.', 'error');
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+    document.getElementById('refreshTripsBtn').addEventListener('click', loadMyTrips);
+
+    // ---------- Notifications & polling ----------
+    function setConnStatus(text) { const el = document.getElementById('connStatus'); if (el) el.textContent = text || ''; }
+
+    async function loadNotifications() {
+      const wrap = document.getElementById('notificationsList');
+      try {
+        const data = await API.get('api/notifications.php');
+        const rows = data.notifications || [];
+        document.getElementById('notifBadge').style.display = (data.unread > 0) ? 'inline-block' : 'none';
+        document.getElementById('notifBadge').textContent = String(data.unread || 0);
+        wrap.innerHTML = rows.length ? rows.map(n => `
+          <div style="padding:12px 8px;border-bottom:1px solid var(--border);${Number(n.is_read)?'opacity:0.72;':''}">
+            <div class="row-between" style="gap:8px;">
+              <div style="font-weight:600;font-size:0.92rem;">${UI.escapeHtml(n.title)}</div>
+              <div class="small muted">${UI.fmtDate(n.created_at)}</div>
+            </div>
+            <div class="small muted" style="margin-top:4px;">${UI.escapeHtml(n.message)}</div>
+          </div>`).join('') : '<div class="empty-state" style="padding:24px;"><h3>No notifications</h3><p>You are all caught up.</p></div>';
+      } catch (e) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:24px;"><h3>Could not load notifications</h3><p>${UI.escapeHtml(e.message||'')}</p></div>`;
+      }
+    }
+    document.getElementById('refreshNotifBtn').addEventListener('click', loadNotifications);
+    document.getElementById('markAllReadBtn').addEventListener('click', async () => {
+      try { await API.post('api/notifications.php', { action: 'mark_all_read' }); await loadNotifications(); document.getElementById('notifBadge').style.display='none'; }
+      catch(e){ UI.toast(e.message||'Failed','error'); }
+    });
+    document.getElementById('notifBellBtn').addEventListener('click', () => { location.hash = '#notifications'; });
+
+    async function pollUpdates() {
+      if (document.hidden) return; // pause when tab hidden
+      try {
+        const data = await API.get(`api/updates.php?since=${encodeURIComponent(lastEventId)}`);
+        pollFailures = 0;
+        pollDelay = 3000;
+        setConnStatus('');
+        if (typeof data.last_event_id === 'number') lastEventId = Math.max(lastEventId, data.last_event_id);
+        if (typeof data.unread_notifications === 'number') {
+          const b = document.getElementById('notifBadge');
+          b.style.display = data.unread_notifications > 0 ? 'inline-block' : 'none';
+          b.textContent = String(data.unread_notifications);
+        }
+        const events = data.events || [];
+        for (const ev of events) {
+          handleRealtimeEvent(ev);
+        }
+      } catch (e) {
+        pollFailures++;
+        pollDelay = Math.min(15000, 3000 + pollFailures * 2000);
+        setConnStatus('Reconnecting...');
+      } finally {
+        clearTimeout(pollTimer);
+        pollTimer = setTimeout(pollUpdates, pollDelay);
+      }
+    }
+
+    function handleRealtimeEvent(ev) {
+      if (ev.type === 'notification') {
+        const p = ev.payload || {};
+        UI.toast((p.title ? p.title + ': ' : '') + (p.message || 'New notification'), 'info');
+        // refresh notifications view if open
+        if (state.view === 'notifications') loadNotifications();
+      }
+      if (ev.type === 'chat.message') {
+        const p = ev.payload || {};
+        if (selectedTrackShipmentId && Number(p.shipment_id) === Number(selectedTrackShipmentId)) {
+          loadChat(selectedTrackShipmentId, false);
+        } else {
+          UI.toast(`New message from ${p.sender_name || 'user'}: ${p.preview || ''}`, 'info');
+        }
+      }
+      if (ev.type === 'location.update') {
+        const p = ev.payload || {};
+        if (p.simulated) document.getElementById('demoBadge').style.display = 'block';
+        if (selectedTrackShipmentId && Number(p.shipment_id) === Number(selectedTrackShipmentId)) {
+          // update marker live
+          ensureLiveMap();
+          const pos = [parseFloat(p.lat), parseFloat(p.lng)];
+          if (liveMarker) liveMarker.setLatLng(pos);
+          else liveMarker = L.marker(pos).addTo(liveMap).bindPopup('Truck');
+          document.getElementById('locationMeta').textContent = `Last location: ${pos[0].toFixed(5)}, ${pos[1].toFixed(5)} at ${UI.fmtDate(p.recorded_at)}${p.simulated ? ' (SIMULATED)' : ''}`;
+        }
+      }
+      if (ev.type === 'shipment.status' || ev.type === 'shipment.created' || ev.type === 'shipment.assigned') {
+        const p = ev.payload || {};
+        UI.toast(`Shipment ${p.tracking_id || ''} status: ${p.status || 'updated'}`, 'success');
+        if (state.view === 'overview') loadOverview();
+        if (state.view === 'shipments') loadMyShipments();
+        if (state.view === 't-shipments') loadTShipments();
+        if (state.view === 'my-trips') loadMyTrips();
+        if (selectedTrackShipmentId && Number(p.shipment_id) === Number(selectedTrackShipmentId)) loadShipmentDetail(selectedTrackShipmentId);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { clearTimeout(pollTimer); pollUpdates(); }
+    });
+
+    // ---------- History / Analytics / Ratings ----------
+    async function loadHistory() {
+      const body = document.getElementById('historyBody');
+      body.innerHTML = `<tr><td colspan="6" class="muted" style="padding:24px;text-align:center;">Loading...</td></tr>`;
+      const params = new URLSearchParams();
+      const q = document.getElementById('hQuery').value.trim();
+      const status = document.getElementById('hStatus').value;
+      const from = document.getElementById('hFrom').value;
+      const to = document.getElementById('hTo').value;
+      if (q) params.set('q', q);
+      if (status) params.set('status', status);
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      try {
+        const data = await API.get(`api/customer/history.php?${params.toString()}`);
+        const rows = data.shipments || [];
+        body.innerHTML = rows.length ? rows.map(s => `
+          <tr>
+            <td><span class="mono" style="color:var(--primary);">${UI.escapeHtml(s.tracking_id)}</span></td>
+            <td>${UI.escapeHtml(s.pickup_city||'—')} → ${UI.escapeHtml(s.drop_city||'—')}</td>
+            <td>${UI.statusBadge(s.status)}</td>
+            <td>${UI.fmtMoney(s.total_amount)}</td>
+            <td class="small muted">${UI.fmtDateShort(s.created_at)}</td>
+            <td style="white-space:nowrap;">
+              <a class="btn btn-ghost btn-sm" href="invoice.html?shipment_id=${encodeURIComponent(s.id)}" target="_blank">Invoice</a>
+              ${s.status === 'DELIVERED' ? `<button class="btn btn-ghost btn-sm" data-rate-id="${s.id}">Rate</button>` : ''}
+            </td>
+          </tr>`).join('') : emptyRow(6,'No matching shipments','Try different filters.');
+        body.querySelectorAll('[data-rate-id]').forEach(btn => btn.addEventListener('click', () => submitRating(parseInt(btn.dataset.rateId,10))));
+      } catch (e) {
+        body.innerHTML = emptyRow(6,'Could not load history', e.message || 'Please try again.');
+      }
+    }
+    async function submitRating(shipmentId) {
+      const rating = prompt('Rate this delivery (1-5):');
+      if (rating === null) return;
+      const num = parseInt(rating,10);
+      if (!(num >=1 && num <=5)) { UI.toast('Rating must be 1-5.','warn'); return; }
+      const review = prompt('Optional review (short):') || '';
+      try {
+        const res = await API.post('api/ratings.php', { shipment_id: shipmentId, rating: num, review });
+        UI.toast(res.message || 'Rated.','success');
+      } catch (e) { UI.toast(e.message || 'Rating failed.','error'); }
+    }
+    document.getElementById('applyHistoryBtn').addEventListener('click', loadHistory);
+    document.getElementById('refreshHistoryBtn').addEventListener('click', loadHistory);
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const params = new URLSearchParams();
+      const q = document.getElementById('hQuery').value.trim();
+      const status = document.getElementById('hStatus').value;
+      const from = document.getElementById('hFrom').value;
+      const to = document.getElementById('hTo').value;
+      if (q) params.set('q', q); if (status) params.set('status', status);
+      if (from) params.set('from', from); if (to) params.set('to', to);
+      params.set('format','csv');
+      window.open(`api/customer/history.php?${params.toString()}`, '_blank');
+    });
+
+    let statusChartObj = null, monthlyChartObj = null;
+    async function loadAnalytics() {
+      try {
+        const data = await API.get('api/analytics.php');
+        const s = data.summary || {};
+        const on = data.on_time || {};
+        const delivered = Number(on.delivered||0);
+        const onTime = Number(on.on_time||0);
+        const rate = delivered > 0 ? Math.round((onTime/delivered)*100) : 0;
+        const cards = [];
+        if (data.role === 'customer') {
+          cards.push(statCard('Total spend', UI.fmtMoney(s.total_spend||0), 'All time'));
+          cards.push(statCard('Shipments', s.total_shipments||0, `${s.active||0} active`));
+          cards.push(statCard('Delivered', s.delivered||0, 'Completed'));
+          cards.push(statCard('On-time rate', rate + '%', `${onTime}/${delivered} delivered on time`));
+        } else if (data.role === 'transporter') {
+          cards.push(statCard('Earnings', UI.fmtMoney(s.earnings||0), 'Delivered shipments'));
+          cards.push(statCard('Shipments', s.total_shipments||0, `${s.active||0} active`));
+          cards.push(statCard('Delivered', s.delivered||0, 'Completed'));
+          cards.push(statCard('On-time rate', rate + '%', `${onTime}/${delivered} delivered on time`));
+        } else {
+          cards.push(statCard('Total value', UI.fmtMoney(s.total_value||0), 'All shipments'));
+          cards.push(statCard('Shipments', s.total_shipments||0, `${s.active||0} active`));
+          cards.push(statCard('Delivered', s.delivered||0, `Value ${UI.fmtMoney(s.delivered_value||0)}`));
+          cards.push(statCard('On-time rate', rate + '%', `${onTime}/${delivered} delivered on time`));
+        }
+        document.getElementById('analyticsStats').innerHTML = cards.join('');
+
+        const statusCounts = data.status_counts || [];
+        const labels = statusCounts.map(x=>x.status);
+        const values = statusCounts.map(x=>Number(x.count));
+        const ctx1 = document.getElementById('statusChart');
+        if (statusChartObj) statusChartObj.destroy();
+        statusChartObj = new Chart(ctx1, { type:'bar', data:{ labels, datasets:[{ label:'Shipments', data:values, backgroundColor:'rgba(34,211,238,0.5)', borderColor:'#22d3ee', borderWidth:1 }]}, options:{responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{precision:0}}}} });
+
+        const monthly = (data.monthly || []).slice().reverse();
+        const mLabels = monthly.map(x=>x.month);
+        const mVals = monthly.map(x=>Number(x.shipments||0));
+        const mMoney = monthly.map(x=>Number(x.revenue || x.spend || x.earnings || 0));
+        const ctx2 = document.getElementById('monthlyChart');
+        if (monthlyChartObj) monthlyChartObj.destroy();
+        monthlyChartObj = new Chart(ctx2, { type:'line', data:{ labels:mLabels, datasets:[
+          { label:'Shipments', data:mVals, borderColor:'#22d3ee', backgroundColor:'rgba(34,211,238,0.15)', tension:0.3, yAxisID:'y' },
+          { label:'Amount', data:mMoney, borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.12)', tension:0.3, yAxisID:'y1' }
+        ]}, options:{responsive:true, interaction:{mode:'index',intersect:false}, scales:{y:{beginAtZero:true,ticks:{precision:0}}, y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false}}}} });
+      } catch (e) {
+        document.getElementById('analyticsStats').innerHTML = statCard('Error','—',e.message||'Could not load analytics');
+      }
+    }
+
+    function isAllowedView(view, role) {
+      const byRole = {
+        admin: ['overview','transporters','live-track','notifications','analytics'],
+        customer: ['overview','new-booking','shipments','live-track','notifications','history','analytics'],
+        transporter: ['overview','vehicles','rates','t-shipments','drivers','live-track','notifications','analytics'],
+        driver: ['overview','my-trips','live-track','notifications'],
+      };
+      return (byRole[role] || ['overview']).includes(view);
+    }
+
+    async function boot() {
+      try {
+        const me = await API.get('api/auth/me.php');
+        if (!me.authenticated) {
+          window.location.href = 'login.html';
+          return;
+        }
+        state.user = me.user;
+        configureForRole(me.user);
+        setupNav();
+
+        const initial = (location.hash || '#overview').replace('#', '');
+        if (!isAllowedView(initial, me.user.role)) {
+          setView('overview');
+        } else {
+          setView(initial);
+        }
+        await loadOverview();
+        pollUpdates();
+      } catch (err) {
+        console.error(err);
+        showAlert('Could not load your session. Please log in again.', 'warn');
+        setTimeout(() => window.location.href = 'login.html', 1200);
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        await API.post('api/auth/logout.php', {});
+      } catch (e) { /* ignore */ }
+      window.location.href = 'login.html';
+    });
+
+    document.getElementById('refreshTransportersBtn').addEventListener('click', loadTransporters);
+
+    boot();
+  </script>
+</body>
+</html>

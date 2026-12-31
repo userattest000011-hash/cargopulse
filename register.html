@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create account | CargoPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="auth-shell">
+    <aside class="auth-side">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg>
+        </span>
+        <span>CargoPulse</span>
+      </a>
+      <div class="auth-side-content">
+        <p class="eyebrow" style="margin-bottom:8px;"><span class="status-dot" style="color:var(--primary)"></span>Get started</p>
+        <h2>Move goods with clarity.</h2>
+        <p>Create a customer account to book shipments, or register as a transporter to receive bookings after admin approval.</p>
+        <ul class="auth-feature-list">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg><span>Customers get instant quotes and live tracking.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg><span>Transporters manage vehicles, rates, and deliveries.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg><span>Admin approval keeps the network trusted.</span></li>
+        </ul>
+      </div>
+      <div class="small muted">© CargoPulse / Team The Impact</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card card card-pad" style="max-width:560px;">
+        <div class="row-between" style="margin-bottom:8px;">
+          <a class="brand" href="index.html" style="font-size:1rem;">
+            <span class="brand-mark" aria-hidden="true" style="width:32px;height:32px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5z"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="17.5" cy="18" r="1.5"/></svg></span>
+            <span>CargoPulse</span>
+          </a>
+          <button class="icon-btn" data-theme-toggle aria-label="Switch theme"></button>
+        </div>
+        <h1>Create account</h1>
+        <p class="sub">Register as a customer or transporter.</p>
+
+        <form id="registerForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="role">Account type</label>
+              <select id="role" name="role" required>
+                <option value="customer">Customer (Industry)</option>
+                <option value="transporter">Transporter</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="name">Full name</label>
+              <input id="name" name="name" type="text" autocomplete="name" placeholder="Your name" required>
+            </div>
+            <div class="form-group">
+              <label for="company">Company name</label>
+              <input id="company" name="company_name" type="text" placeholder="Company / business name" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="10-digit phone number">
+            </div>
+            <div class="form-group">
+              <label for="city">City</label>
+              <input id="city" name="city" type="text" placeholder="e.g. Belagavi">
+            </div>
+            <div class="form-group" id="licenseGroup" style="display:none;">
+              <label for="license">Transport license number</label>
+              <input id="license" name="license_number" type="text" placeholder="License number">
+            </div>
+            <div class="form-group" id="gstGroup">
+              <label for="gst">GST number (optional)</label>
+              <input id="gst" name="gst_number" type="text" placeholder="GSTIN">
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" required>
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">Confirm password</label>
+              <input id="confirmPassword" name="confirm_password" type="password" autocomplete="new-password" placeholder="Re-enter password" required>
+            </div>
+          </div>
+          <p class="form-hint" id="roleHint">Customer accounts are activated immediately.</p>
+          <p class="form-error" id="registerError" aria-live="polite"></p>
+          <button class="btn btn-primary btn-block" type="submit" id="registerBtn">Create account</button>
+        </form>
+
+        <p class="auth-footer">Already have an account? <a href="login.html">Log in</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script>
+    UI.initTheme();
+    API.get('api/auth/me.php').catch(() => {});
+
+    const roleEl = document.getElementById('role');
+    const licenseGroup = document.getElementById('licenseGroup');
+    const roleHint = document.getElementById('roleHint');
+    function syncRole() {
+      const isTransporter = roleEl.value === 'transporter';
+      licenseGroup.style.display = isTransporter ? 'block' : 'none';
+      roleHint.textContent = isTransporter
+        ? 'Transporter accounts require admin approval before accepting bookings.'
+        : 'Customer accounts are activated immediately.';
+    }
+    roleEl.addEventListener('change', syncRole);
+    syncRole();
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('registerError');
+      const btn = document.getElementById('registerBtn');
+      err.textContent = '';
+
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirmPassword').value;
+      if (password.length < 8) {
+        err.textContent = 'Password must be at least 8 characters.';
+        return;
+      }
+      if (password !== confirm) {
+        err.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      const body = {
+        role: roleEl.value,
+        name: document.getElementById('name').value.trim(),
+        company_name: document.getElementById('company').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        gst_number: document.getElementById('gst').value.trim(),
+        license_number: document.getElementById('license').value.trim(),
+        password,
+      };
+
+      UI.setLoading(btn, true);
+      try {
+        const data = await API.post('api/auth/register.php', body);
+        UI.toast(data.message || 'Account created.', 'success');
+        if (data.pending_approval) {
+          document.getElementById('registerForm').reset();
+          syncRole();
+          err.style.color = 'var(--success)';
+          err.textContent = 'Registration submitted. You can log in after admin approval.';
+        } else {
+          window.location.href = 'dashboard.html';
+        }
+      } catch (error) {
+        err.style.color = '';
+        err.textContent = error.message || 'Registration failed.';
+      } finally {
+        UI.setLoading(btn, false);
+      }
+    });
+  </script>
+</body>
+</html>
