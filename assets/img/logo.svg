@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CargoPulse logo">
+  <defs>
+    <linearGradient id="cpBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#132238"/>
+      <stop offset="1" stop-color="#0b1220"/>
+    </linearGradient>
+    <linearGradient id="cpTruck" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+    <filter id="cpGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Badge -->
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="url(#cpBg)" stroke="#22d3ee" stroke-opacity=".45" stroke-width="2"/>
+
+  <!-- Speed trails -->
+  <g stroke="#22d3ee" stroke-linecap="round">
+    <path d="M9 25h7" stroke-width="3" opacity=".65"/>
+    <path d="M8 33h6.5" stroke-width="3" opacity=".35"/>
+    <path d="M10 40h5" stroke-width="3" opacity=".2"/>
+  </g>
+
+  <!-- Cargo container -->
+  <rect x="18" y="18.5" width="24" height="18" rx="3" fill="#0e1830" stroke="url(#cpTruck)" stroke-width="3.2"/>
+
+  <!-- Pulse line inside container -->
+  <path d="M21 27.5h3.2l2.2-4.8 3.1 9.4 2.3-4.6h4.2" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#cpGlow)"/>
+
+  <!-- Cab -->
+  <path d="M42 24.5h6.8L55.5 31.4v5.1H42z" fill="url(#cpTruck)"/>
+  <path d="M47.3 26.6h2.6L52.5 30.6h-5.2z" fill="#0b1220" opacity=".85"/>
+
+  <!-- Wheels -->
+  <circle cx="25.5" cy="40.5" r="5" fill="#0b1220" stroke="#22d3ee" stroke-width="3"/>
+  <circle cx="25.5" cy="40.5" r="1.4" fill="#22d3ee"/>
+  <circle cx="48" cy="40.5" r="5" fill="#0b1220" stroke="#22d3ee" stroke-width="3"/>
+  <circle cx="48" cy="40.5" r="1.4" fill="#22d3ee"/>
+</svg>

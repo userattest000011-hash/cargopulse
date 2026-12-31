@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
   <link rel="stylesheet" href="assets/css/app.css">
   <style>
     body { background:#f6f8fb; color:#142033; }
@@ -49,7 +50,10 @@
         el.innerHTML = `
           <div class="inv-head">
             <div>
-              <div style="font-size:1.6rem;font-weight:700;color:#0b6f86;">CargoPulse</div>
+              <div class="row" style="gap:10px;align-items:center;margin-bottom:6px;">
+                <span class="brand-mark" aria-hidden="true" style="width:34px;height:34px;"><img src="assets/img/logo.svg" alt=""></span>
+                <span style="font-size:1.6rem;font-weight:700;color:#0b6f86;">CargoPulse</span>
+              </div>
               <div class="muted">Smart Shipment Management System</div>
               <div class="muted" style="margin-top:8px;">${UI.escapeHtml(inv.transporter.name||'')}</div>
               <div class="muted small">${UI.escapeHtml(inv.transporter.city||'')} ${inv.transporter.gst ? '· GST: '+UI.escapeHtml(inv.transporter.gst):''}</div>
